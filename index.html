@@ -147,7 +147,7 @@ body.locked #app{opacity:0;pointer-events:none;filter:blur(6px)}
 }
 @keyframes bubbleIn{from{opacity:0;transform:translate(-50%,-88%) scale(.9)}to{opacity:1;transform:translate(-50%,-100%) scale(1)}}
 .task-tag{
-  position:absolute;transform:translate(-50%,-100%);max-width:176px;padding:2px 8px;border-radius:999px;
+  position:absolute;transform:translate(-50%,-100%);max-width:118px;padding:2px 8px;border-radius:999px;
   font-size:9.5px;font-weight:700;line-height:1.4;color:#efe9ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   background:rgba(12,9,22,.8);border:1px solid rgba(255,255,255,.16);box-shadow:0 4px 10px rgba(0,0,0,.35);
   pointer-events:none;z-index:2;
@@ -1471,10 +1471,12 @@ function updateTaskTag(w){
     w._taskEl = document.createElement("div");
     box.appendChild(w._taskEl);
   }
-  const st = STATUS[ZONE_STATUS[w.zone]] || STATUS.idle;
-  const text = st.icon + " " + label;
+  const stKey = ZONE_STATUS[w.zone] || "idle";
+  const st = STATUS[stKey] || STATUS.idle;
+  const shortLabel = (stKey === "idle" && (label === "대기 중" || label === "대기")) ? "대기" : label;
+  const text = st.icon + " " + shortLabel;
   if (w._taskEl.textContent !== text) w._taskEl.textContent = text;
-  w._taskEl.className = "task-tag " + (ZONE_STATUS[w.zone] || "idle");
+  w._taskEl.className = "task-tag " + stKey;
   w._taskEl.title = label;
   w._taskEl.style.left = ((w._x || 200) / 400 * 100) + "%";
   w._taskEl.style.top = (((w._y || 300) - 56) / 360 * 100) + "%";
