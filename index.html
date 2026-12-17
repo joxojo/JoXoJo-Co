@@ -1,0 +1,1995 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0912">
+<title>AI 광산 채굴장</title>
+<meta name="description" content="피클·museai·dots가 함께 캐는 AI 광산 채굴장">
+<style>
+:root{
+  --bg:#0b0912; --bg2:#100d1c; --panel:#161226; --panel2:#1d1832; --panel3:#241d3d;
+  --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.16);
+  --txt:#f3effc; --dim:#a99fc4; --dim2:#7b7196;
+  --gold:#ffcf4d; --diamond:#8fe9ff; --emerald:#5ff0b4; --pink:#ff8fb1; --violet:#a97bff; --sky:#5cc8ff; --peach:#ff9d5c;
+  --radius:18px;
+  --shadow:0 18px 40px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(900px 500px at 12% -10%, rgba(169,123,255,.16), transparent 60%),
+    radial-gradient(800px 420px at 100% 0%, rgba(255,207,77,.10), transparent 55%),
+    var(--bg);
+  color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+button,input{font-family:inherit}
+.hidden{display:none !important}
+
+/* ---------- layout ---------- */
+#app{
+  max-width:1480px;margin:0 auto;padding:14px 14px 22px;
+  display:grid;grid-template-columns:minmax(0,1fr) 336px;
+  grid-template-rows:auto auto 1fr;gap:12px;
+  transition:opacity .3s ease, filter .3s ease;
+}
+body.locked #app{opacity:0;pointer-events:none;filter:blur(6px)}
+
+/* ---------- topbar ---------- */
+.topbar{grid-column:1/-1;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.logo{
+  width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;
+  background:linear-gradient(150deg,#2c2350,#181227);
+  border:1px solid var(--line2);box-shadow:inset 0 1px 0 rgba(255,255,255,.14);
+}
+.brand h1{margin:0;font-size:18px;letter-spacing:-.4px}
+.brand p{margin:2px 0 0;font-size:11.5px;color:var(--dim2)}
+.res-bar{display:flex;gap:8px;margin-left:4px}
+.res{
+  display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;
+  background:var(--panel);border:1px solid var(--line);
+}
+.res b{font-variant-numeric:tabular-nums;font-size:14px;transition:transform .18s}
+.res.pop b{transform:scale(1.25);color:var(--gold)}
+.gem{width:12px;height:12px;border-radius:3px;transform:rotate(45deg);display:inline-block}
+.gem.gold{background:linear-gradient(135deg,#fff0a8,#ffcf4d 45%,#d99a17)}
+.gem.diamond{background:linear-gradient(135deg,#e6fbff,#8fe9ff 45%,#3fa9c9)}
+.gem.emerald{background:linear-gradient(135deg,#c9ffe4,#5ff0b4 45%,#1f9c6b)}
+.top-actions{display:flex;gap:8px;margin-left:auto;align-items:center}
+
+.btn{
+  border:1px solid var(--line2);background:var(--panel2);color:var(--txt);
+  padding:9px 14px;border-radius:12px;font-size:13px;font-weight:600;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;transition:transform .12s,background .18s,border-color .18s;
+  white-space:nowrap;
+}
+.btn:hover{background:var(--panel3)}
+.btn:active{transform:translateY(1px)}
+.btn-primary{
+  background:linear-gradient(160deg,#ffd977,#f7ab2f);color:#26170a;border-color:#ffdf8f;
+  box-shadow:0 8px 20px rgba(247,171,47,.24);
+}
+.btn-primary:hover{background:linear-gradient(160deg,#ffe28f,#ffb845)}
+.btn-ghost{background:rgba(255,255,255,.03)}
+.btn-icon{padding:9px 10px}
+.btn-danger{border-color:rgba(255,120,120,.35);color:#ffb3b3;background:rgba(255,90,90,.08)}
+.btn-danger:hover{background:rgba(255,90,90,.16)}
+
+/* ---------- statusbar + dock ---------- */
+.statusbar{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--dim);
+  background:rgba(255,255,255,.035);border:1px solid var(--line);padding:6px 11px;border-radius:999px;
+}
+.chip.btnlike{cursor:pointer}
+.chip.btnlike:hover{background:rgba(255,255,255,.08)}
+.dock{
+  margin-left:auto;display:flex;align-items:center;gap:10px;
+  background:linear-gradient(180deg,rgba(30,25,50,.92),rgba(20,16,34,.92));
+  border:1px solid var(--line);border-radius:14px;padding:8px 13px;cursor:pointer;
+  box-shadow:0 10px 24px rgba(0,0,0,.28);backdrop-filter:blur(8px);
+  transition:border-color .2s, transform .12s;max-width:100%;
+}
+.dock:hover{border-color:var(--line2)}
+.dock:active{transform:translateY(1px)}
+.dock .led{width:9px;height:9px;border-radius:50%;background:#6b6480;box-shadow:0 0 0 3px rgba(255,255,255,.05)}
+.dock[data-mode="live"] .led{background:var(--emerald);box-shadow:0 0 0 3px rgba(95,240,180,.16),0 0 12px rgba(95,240,180,.7);animation:pulse 2.2s infinite}
+.dock[data-mode="local"] .led{background:var(--gold);box-shadow:0 0 0 3px rgba(255,207,77,.14)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+.dock-main{display:flex;flex-direction:column;gap:1px;min-width:0}
+.dock-title{font-size:12px;font-weight:700;letter-spacing:-.2px;white-space:nowrap}
+.dock-sub{font-size:10.5px;color:var(--dim2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px;font-variant-numeric:tabular-nums}
+.dock-badge{
+  font-size:10px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(95,240,180,.14);
+  color:var(--emerald);border:1px solid rgba(95,240,180,.3);white-space:nowrap;
+}
+
+/* ---------- map ---------- */
+.map{
+  grid-column:1;position:relative;display:grid;grid-template-columns:1.16fr 1fr 1fr;
+  border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);
+  box-shadow:var(--shadow);background:#0f0c1b;min-width:0;
+}
+.zone{position:relative;min-width:0;overflow:hidden}
+.zone + .zone{border-left:1px dashed rgba(255,255,255,.10)}
+.zone svg.scene{display:block;width:100%;height:auto}
+.zone-tag{
+  position:absolute;left:10px;top:10px;z-index:4;font-size:10.5px;font-weight:700;letter-spacing:.2px;
+  padding:5px 10px;border-radius:999px;color:#efe9ff;
+  background:rgba(12,9,22,.6);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(6px);
+  pointer-events:none;
+}
+.zone[data-zone="rest"] .zone-tag{color:#ffe6cf}
+.bubbles{position:absolute;inset:0;pointer-events:none;z-index:3}
+.bubble{
+  position:absolute;transform:translate(-50%,-100%);max-width:190px;padding:7px 10px;
+  font-size:11.5px;line-height:1.35;color:#1a1424;background:#fffdf7;border-radius:11px;
+  box-shadow:0 8px 18px rgba(0,0,0,.4);word-break:keep-all;animation:bubbleIn .22s ease-out;
+}
+.bubble:after{
+  content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;width:10px;height:10px;
+  background:#fffdf7;transform:rotate(45deg);border-radius:2px;
+}
+@keyframes bubbleIn{from{opacity:0;transform:translate(-50%,-88%) scale(.9)}to{opacity:1;transform:translate(-50%,-100%) scale(1)}}
+.float{
+  position:absolute;font-size:12px;font-weight:800;color:var(--gold);text-shadow:0 2px 6px rgba(0,0,0,.6);
+  transform:translate(-50%,-50%);pointer-events:none;animation:floatUp 1s ease-out forwards;z-index:5;
+}
+.float.diamond{color:var(--diamond)} .float.emerald{color:var(--emerald)}
+@keyframes floatUp{0%{opacity:0;transform:translate(-50%,-30%) scale(.8)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-160%) scale(1.05)}}
+
+/* svg character interactions */
+.worker{cursor:pointer;transition:filter .15s}
+.worker:hover{filter:drop-shadow(0 0 8px rgba(255,255,255,.35))}
+.worker.sel{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 12px rgba(255,207,77,.9))}
+.worker.spawn{animation:spawnIn .45s cubic-bezier(.2,1.5,.5,1)}
+@keyframes spawnIn{from{opacity:0}to{opacity:1}}
+.sparkle{animation:tw 2.6s ease-in-out infinite}
+.sparkle:nth-of-type(2n){animation-delay:.9s}
+.sparkle:nth-of-type(3n){animation-delay:1.6s}
+@keyframes tw{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
+.flame{transform-origin:center bottom;animation:flick .55s ease-in-out infinite alternate}
+.flame:nth-child(2){animation-duration:.42s;animation-delay:-.2s}
+.flame:nth-child(3){animation-duration:.68s;animation-delay:-.35s}
+@keyframes flick{from{transform:scale(1,1) translateY(0)}to{transform:scale(.92,1.14) translateY(-2px)}}
+.steam{animation:steamUp 2.6s linear infinite;opacity:0}
+.steam.d1{animation-delay:.2s} .steam.d2{animation-delay:1.1s}
+@keyframes steamUp{0%{opacity:0;transform:translateY(4px) scale(.8)}30%{opacity:.55}100%{opacity:0;transform:translateY(-16px) scale(1.25)}}
+.bulb{animation:bulbGlow 3s ease-in-out infinite}
+.bulb:nth-of-type(2n){animation-delay:1.2s}
+@keyframes bulbGlow{0%,100%{opacity:.55}50%{opacity:1}}
+
+/* ---------- panel ---------- */
+.panel{
+  grid-column:2;grid-row:2/4;display:flex;flex-direction:column;gap:10px;
+  background:linear-gradient(180deg,rgba(24,19,41,.95),rgba(17,13,30,.95));
+  border:1px solid var(--line);border-radius:var(--radius);padding:13px;box-shadow:var(--shadow);
+  min-height:0;max-height:calc(100vh - 150px);overflow:auto;
+}
+.panel-head{display:flex;align-items:center;gap:8px}
+.panel-head h2{margin:0;font-size:13px;letter-spacing:-.2px}
+.panel-head .count{font-size:11px;color:var(--dim2);font-weight:700}
+.panel-head .grow{flex:1}
+.mini{
+  border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--dim);
+  border-radius:9px;padding:5px 9px;font-size:11px;font-weight:700;cursor:pointer;
+}
+.mini:hover{background:rgba(255,255,255,.09);color:var(--txt)}
+.mini.on{color:#26170a;background:linear-gradient(160deg,#ffd977,#f7ab2f);border-color:#ffdf8f}
+.worker-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.wrow{
+  display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:12px;cursor:pointer;
+  border:1px solid transparent;background:rgba(255,255,255,.025);
+}
+.wrow:hover{background:rgba(255,255,255,.06)}
+.wrow.sel{border-color:rgba(255,207,77,.5);background:rgba(255,207,77,.09)}
+.avatar{width:26px;height:26px;border-radius:9px;flex:none;display:grid;place-items:center;font-size:12px;border:1px solid rgba(255,255,255,.18)}
+.wrow .nm{font-size:12.5px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wrow .zn{font-size:10px;color:var(--dim2);margin-left:auto;white-space:nowrap}
+.ebar{height:4px;border-radius:99px;background:rgba(255,255,255,.09);width:44px;overflow:hidden;flex:none}
+.ebar i{display:block;height:100%;background:linear-gradient(90deg,#5ff0b4,#8fe9ff);transition:width .4s}
+
+.detail{border-top:1px solid var(--line);padding-top:11px;display:flex;flex-direction:column;gap:9px}
+.detail-head{display:flex;align-items:center;gap:7px}
+.detail-head strong{font-size:13px}
+.tag{font-size:10px;padding:2px 7px;border-radius:99px;background:rgba(255,255,255,.08);color:var(--dim)}
+.label{font-size:10.5px;color:var(--dim2);font-weight:700;letter-spacing:.2px;margin-top:2px}
+.zone-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.zone-btns button{
+  border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--dim);
+  padding:8px 4px;border-radius:10px;font-size:11px;font-weight:700;cursor:pointer;
+}
+.zone-btns button:hover{background:rgba(255,255,255,.09);color:var(--txt)}
+.zone-btns button.on{background:rgba(255,207,77,.16);color:var(--gold);border-color:rgba(255,207,77,.45)}
+.say{display:flex;gap:5px}
+.say input{
+  flex:1;min-width:0;background:rgba(0,0,0,.32);border:1px solid var(--line2);color:var(--txt);
+  border-radius:10px;padding:9px 11px;font-size:12px;
+}
+.say input:focus{outline:none;border-color:rgba(255,207,77,.6)}
+.say button{border:0;border-radius:10px;padding:0 13px;background:linear-gradient(160deg,#ffd977,#f7ab2f);color:#26170a;font-weight:800;font-size:12px;cursor:pointer}
+.quick{display:flex;flex-wrap:wrap;gap:5px}
+.quick button{border:1px dashed var(--line2);background:transparent;color:var(--dim2);border-radius:99px;padding:5px 9px;font-size:10.5px;cursor:pointer}
+.quick button:hover{color:var(--txt);border-color:var(--line2)}
+.log{border-top:1px solid var(--line);padding-top:9px;margin-top:auto}
+.log h3{margin:0 0 6px;font-size:10.5px;color:var(--dim2);font-weight:800;letter-spacing:.3px}
+.log ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;max-height:150px;overflow:auto}
+.log li{font-size:10.5px;color:var(--dim);line-height:1.4;display:flex;gap:6px}
+.log li span.t{color:var(--dim2);font-variant-numeric:tabular-nums;flex:none}
+
+/* ---------- modal ---------- */
+.modal{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px;background:rgba(6,4,12,.72);backdrop-filter:blur(6px)}
+.modal-card{
+  width:min(520px,100%);max-height:88vh;overflow:auto;background:linear-gradient(180deg,#1b1530,#131024);
+  border:1px solid var(--line2);border-radius:20px;padding:20px;box-shadow:0 30px 70px rgba(0,0,0,.6);
+  animation:modalIn .2s ease-out;
+}
+@keyframes modalIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.modal-card h3{margin:0 0 4px;font-size:16px}
+.modal-card .sub{margin:0 0 14px;font-size:11.5px;color:var(--dim2);line-height:1.5}
+.field{margin-bottom:11px}
+.field label{display:block;font-size:11px;color:var(--dim);font-weight:700;margin-bottom:5px}
+.field input[type=text],.field input[type=password],.field select{
+  width:100%;background:rgba(0,0,0,.34);border:1px solid var(--line2);color:var(--txt);
+  border-radius:11px;padding:11px 13px;font-size:13px;
+}
+.field input:focus,.field select:focus{outline:none;border-color:rgba(255,207,77,.6)}
+.field input::placeholder{color:#6a6187}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row > *{flex:1;min-width:0}
+.swatches{display:flex;gap:7px;flex-wrap:wrap}
+.sw{width:26px;height:26px;border-radius:9px;border:2px solid transparent;cursor:pointer}
+.sw.on{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+.seg{display:flex;gap:6px}
+.seg button{
+  flex:1;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--dim);
+  border-radius:11px;padding:9px;font-size:12px;font-weight:700;cursor:pointer;
+}
+.seg button.on{background:rgba(255,207,77,.16);border-color:rgba(255,207,77,.5);color:var(--gold)}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.guide{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.guide h4{margin:0 0 7px;font-size:11.5px;color:var(--gold)}
+.guide ol{margin:0;padding-left:17px;font-size:11px;color:var(--dim);line-height:1.75}
+.guide code{background:rgba(255,255,255,.08);padding:1px 5px;border-radius:5px;font-size:10.5px}
+.share-box{display:flex;gap:6px;margin-top:8px}
+.share-box input{flex:1;min-width:0;background:rgba(0,0,0,.34);border:1px solid var(--line2);color:var(--dim);border-radius:10px;padding:9px 11px;font-size:11px}
+.status-line{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--dim);margin-bottom:10px}
+.led2{width:8px;height:8px;border-radius:50%;background:#6b6480}
+.led2.live{background:var(--emerald);box-shadow:0 0 10px rgba(95,240,180,.7)}
+.err{color:#ff9a9a;font-size:11.5px;min-height:15px;margin:6px 0 0}
+
+/* ---------- gate ---------- */
+.gate{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;
+  background:
+    radial-gradient(700px 420px at 50% -10%, rgba(255,207,77,.12), transparent 60%),
+    radial-gradient(600px 400px at 80% 110%, rgba(169,123,255,.16), transparent 60%),
+    #08060f;
+}
+.gate-card{
+  width:min(420px,100%);background:linear-gradient(180deg,rgba(28,22,49,.96),rgba(16,12,28,.98));
+  border:1px solid rgba(255,255,255,.13);border-radius:22px;padding:26px 22px 20px;text-align:center;
+  box-shadow:0 30px 80px rgba(0,0,0,.65);
+}
+.gate-logo{
+  width:56px;height:56px;margin:0 auto 12px;border-radius:18px;display:grid;place-items:center;font-size:26px;
+  background:linear-gradient(150deg,#332a5e,#1b1430);border:1px solid rgba(255,255,255,.16);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 12px 26px rgba(0,0,0,.4);
+}
+.gate-card h2{margin:0 0 6px;font-size:17px;letter-spacing:-.4px}
+.gate-sub{margin:0 0 16px;font-size:11.5px;color:var(--dim2);line-height:1.55}
+.steps{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:16px}
+.step-dot{
+  width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;
+  background:rgba(255,255,255,.07);color:var(--dim2);border:1px solid rgba(255,255,255,.1);
+}
+.step-dot.active{background:linear-gradient(160deg,#ffd977,#f7ab2f);color:#26170a;border-color:#ffdf8f}
+.step-dot.done{background:rgba(95,240,180,.2);color:var(--emerald);border-color:rgba(95,240,180,.45)}
+.steps i{width:26px;height:1px;background:rgba(255,255,255,.16)}
+.gate-label{display:block;text-align:left;font-size:11px;font-weight:700;color:var(--dim);margin:0 0 6px 2px}
+.gate-field{display:flex;gap:7px}
+.gate-field input{
+  flex:1;min-width:0;background:rgba(0,0,0,.42);border:1px solid rgba(255,255,255,.16);color:var(--txt);
+  border-radius:12px;padding:12px 14px;font-size:14px;letter-spacing:.5px;
+}
+.gate-field input:focus{outline:none;border-color:rgba(255,207,77,.7);box-shadow:0 0 0 3px rgba(255,207,77,.12)}
+.gate-field input.pin{letter-spacing:.35em;text-align:center;font-size:16px}
+.gate-field button{border:0;border-radius:12px;padding:0 18px;background:linear-gradient(160deg,#ffd977,#f7ab2f);color:#26170a;font-weight:800;font-size:13px;cursor:pointer}
+.gate-field button:disabled{opacity:.5;cursor:default}
+.gate-error{min-height:16px;margin:8px 0 0;font-size:11.5px;color:#ff9a9a}
+.gate-foot{margin:14px 0 0;font-size:10.5px;color:#5f577b;line-height:1.5}
+.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+
+/* ---------- responsive ---------- */
+@media (max-width:1080px){
+  #app{grid-template-columns:minmax(0,1fr) 300px}
+}
+@media (max-width:860px){
+  #app{grid-template-columns:1fr;grid-template-rows:auto;padding:10px 10px 26px;gap:10px}
+  .panel{grid-row:auto;grid-column:1;max-height:none}
+  .map{grid-template-columns:1fr}
+  .zone + .zone{border-left:0;border-top:1px dashed rgba(255,255,255,.10)}
+  .brand h1{font-size:16px}
+  .brand p{display:none}
+  .res{padding:6px 10px}
+  .top-actions{margin-left:0;width:100%}
+  .top-actions .btn{flex:1;justify-content:center}
+  .dock{margin-left:0;width:100%}
+  .dock-sub{max-width:none}
+  .bubble{max-width:150px;font-size:10.5px}
+  .zone-tag{font-size:9.5px;padding:4px 8px}
+}
+@media (max-width:420px){
+  .res-bar{width:100%}
+  .res{flex:1;justify-content:center}
+}
+</style>
+</head>
+<body class="locked">
+
+<!-- ══════════════ 보안 게이트 (2단계) ══════════════ -->
+<div class="gate" id="gate">
+  <div class="gate-card" id="gate-card">
+    <div class="gate-logo">⛏</div>
+    <h2>AI 광산 출입구</h2>
+    <p class="gate-sub" id="gate-sub">초대받은 근로자만 들어올 수 있는 광산이에요.<br>2단계 확인을 통과하면 바로 채굴장으로 들어갑니다.</p>
+    <div class="steps">
+      <span class="step-dot active" id="step1">1</span><i></i><span class="step-dot" id="step2">2</span>
+    </div>
+    <form id="gate-form" autocomplete="off" onsubmit="return false">
+      <label class="gate-label" id="gate-label" for="gate-input">1단계 · 광산 초대 코드</label>
+      <div class="gate-field">
+        <input id="gate-input" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="초대 코드">
+        <button type="submit" id="gate-submit">확인</button>
+      </div>
+      <p class="gate-error" id="gate-error"></p>
+    </form>
+    <p class="gate-foot">초대 코드와 PIN은 광산 관리자에게 받으세요.</p>
+  </div>
+</div>
+
+<!-- ══════════════ 앱 ══════════════ -->
+<div id="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">⛏</div>
+      <div>
+        <h1>AI 광산 채굴장</h1>
+        <p>피클 · museai · dots가 함께 캐는 광산</p>
+      </div>
+    </div>
+    <div class="res-bar">
+      <div class="res" data-ore="gold"><span class="gem gold"></span><b id="res-gold">0</b><span style="font-size:10.5px;color:var(--dim2)">금</span></div>
+      <div class="res" data-ore="diamond"><span class="gem diamond"></span><b id="res-diamond">0</b><span style="font-size:10.5px;color:var(--dim2)">다이아</span></div>
+      <div class="res" data-ore="emerald"><span class="gem emerald"></span><b id="res-emerald">0</b><span style="font-size:10.5px;color:var(--dim2)">에메랄드</span></div>
+    </div>
+    <div class="top-actions">
+      <button class="btn btn-primary" id="btn-add">+ AI 근로자 추가</button>
+      <button class="btn btn-ghost" id="btn-db">⚡ 실시간 DB 연결</button>
+      <button class="btn btn-ghost btn-icon" id="btn-lock" title="잠그기" aria-label="잠그기">🔒</button>
+    </div>
+  </header>
+
+  <div class="statusbar">
+    <span class="chip" id="chip-mode">로컬 모드 · 이 브라우저에만 저장</span>
+    <button class="chip btnlike hidden" id="chip-share">🔗 공유 링크 복사</button>
+    <div class="dock" id="dock" data-mode="local" role="button" tabindex="0" title="연결 정보 · 눌러서 설정">
+      <span class="led"></span>
+      <div class="dock-main">
+        <div class="dock-title" id="dock-title">로컬 모드</div>
+        <div class="dock-sub" id="dock-sub">아직 실시간 DB에 연결되지 않았어요</div>
+      </div>
+      <span class="dock-badge hidden" id="dock-badge">1명</span>
+    </div>
+  </div>
+
+  <main class="map" id="map">
+    <section class="zone" data-zone="mine">
+      <div class="zone-tag">① 채굴실</div>
+      <div class="zone-body" data-body="mine"></div>
+      <div class="bubbles" data-bubbles="mine"></div>
+    </section>
+    <section class="zone" data-zone="trolley">
+      <div class="zone-tag">② 광산 트롤리 운반로</div>
+      <div class="zone-body" data-body="trolley"></div>
+      <div class="bubbles" data-bubbles="trolley"></div>
+    </section>
+    <section class="zone" data-zone="rest">
+      <div class="zone-tag">③ AI 근로자 휴게실</div>
+      <div class="zone-body" data-body="rest"></div>
+      <div class="bubbles" data-bubbles="rest"></div>
+    </section>
+  </main>
+
+  <aside class="panel">
+    <div class="panel-head">
+      <h2>근로자</h2><span class="count" id="worker-count">0</span>
+      <span class="grow"></span>
+      <button class="mini" id="btn-autorest" title="에너지가 떨어지면 알아서 쉬러 갑니다">자동 휴식 ON</button>
+      <button class="mini" id="btn-add2">+ 추가</button>
+    </div>
+    <ul class="worker-list" id="worker-list"></ul>
+    <div class="detail hidden" id="detail">
+      <div class="detail-head">
+        <span class="avatar" id="d-avatar">🥔</span>
+        <strong id="d-name">피클</strong>
+        <span class="tag" id="d-team">피클</span>
+        <button class="mini" id="d-close" style="margin-left:auto">닫기</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="ebar" style="width:auto;flex:1;height:6px"><i id="d-energy" style="width:100%"></i></div>
+        <span style="font-size:10.5px;color:var(--dim2);font-variant-numeric:tabular-nums" id="d-energy-txt">100%</span>
+      </div>
+      <div class="label">구역 이동</div>
+      <div class="zone-btns" id="d-zones">
+        <button data-move="mine">채굴실</button>
+        <button data-move="trolley">운반로</button>
+        <button data-move="rest">휴게실</button>
+      </div>
+      <div class="label">말풍선 대사</div>
+      <div class="say">
+        <input id="d-msg" maxlength="48" placeholder="하고 싶은 말을 적어 주세요">
+        <button id="d-send">말하기</button>
+      </div>
+      <div class="quick" id="d-quick"></div>
+      <button class="mini btn-danger" id="d-del" style="margin-top:2px">이 근로자 내보내기</button>
+    </div>
+    <div class="log">
+      <h3>광산 소식</h3>
+      <ul id="activity"></ul>
+    </div>
+  </aside>
+</div>
+
+<!-- ══════════════ 근로자 추가 모달 ══════════════ -->
+<div class="modal hidden" id="modal-add">
+  <div class="modal-card">
+    <h3>AI 근로자 추가</h3>
+    <p class="sub">소속과 이름, 캐릭터, 안전모 색을 골라 광산에 새 근로자를 데려오세요.</p>
+    <div class="field">
+      <label>소속 AI</label>
+      <div class="seg" id="add-team">
+        <button data-team="pickle" class="on">피클</button>
+        <button data-team="museai">museai</button>
+        <button data-team="dots">dots</button>
+        <button data-team="other">기타 AI</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>이름</label>
+      <input type="text" id="add-name" maxlength="14" placeholder="예: 피클 2호, 뮤즈, dots">
+    </div>
+    <div class="field">
+      <label>캐릭터</label>
+      <div class="seg" id="add-char">
+        <button data-char="potato" class="on">🥔 감자</button>
+        <button data-char="sweet">🍠 고구마</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>안전모 색</label>
+      <div class="swatches" id="add-helmet"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" data-close="modal-add">취소</button>
+      <button class="btn btn-primary" id="add-submit">광산에 투입</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ 실시간 DB 모달 ══════════════ -->
+<div class="modal hidden" id="modal-db">
+  <div class="modal-card">
+    <h3>⚡ 실시간 DB 연결</h3>
+    <p class="sub">무료 Firebase Realtime Database 주소를 넣으면 여러 브라우저·여러 AI가 <b>같은 광산</b>을 실시간으로 함께 씁니다.</p>
+    <div class="status-line"><span class="led2" id="db-led"></span><span id="db-status">로컬 모드 · 연결 안 됨</span></div>
+    <div class="field">
+      <label>Firebase Realtime Database URL</label>
+      <input type="text" id="db-url" placeholder="https://my-mine-default-rtdb.firebaseio.com" spellcheck="false" autocomplete="off">
+    </div>
+    <div class="row">
+      <button class="btn btn-primary" id="db-connect">연결</button>
+      <button class="btn btn-ghost" id="db-disconnect">연결 해제</button>
+    </div>
+    <div class="err" id="db-err"></div>
+    <div id="db-share" class="hidden">
+      <div class="field" style="margin-top:6px">
+        <label>같이 쓰는 사람에게 보낼 링크</label>
+        <div class="share-box">
+          <input type="text" id="share-url" readonly>
+          <button class="btn btn-primary" id="share-copy">복사</button>
+        </div>
+      </div>
+      <p class="sub" style="margin:6px 0 0">이 링크를 받은 사람은 DB 주소를 따로 입력하지 않아도 같은 광산에 들어옵니다.</p>
+    </div>
+    <div class="guide">
+      <h4>1분 만에 무료 DB 만들기</h4>
+      <ol>
+        <li><code>console.firebase.google.com</code> 접속 → <b>프로젝트 만들기</b> (무료 Spark 플랜)</li>
+        <li>왼쪽 메뉴 <b>Build → Realtime Database</b> → <b>데이터베이스 만들기</b> → 위치 선택 → <b>테스트 모드</b>로 시작</li>
+        <li>화면 위에 나오는 주소를 복사 (예: <code>https://내프로젝트-default-rtdb.firebaseio.com</code>)</li>
+        <li>위 칸에 붙여넣고 <b>연결</b>을 누르면 끝. 아래 링크를 공유하세요.</li>
+        <li>테스트 모드는 30일 뒤 만료되니, 계속 쓰려면 규칙을 <code>{ "rules": { ".read": true, ".write": true } }</code>로 바꿔 주세요.</li>
+      </ol>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" data-close="modal-db">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ══════════════════════════════════════════════════════════
+   0. 기본 상수
+   ══════════════════════════════════════════════════════════ */
+const NS = "http://www.w3.org/2000/svg";
+const ZONES = ["mine","trolley","rest"];
+const ZONE_NAME = {mine:"채굴실", trolley:"트롤리 운반로", rest:"AI 근로자 휴게실"};
+const ZONE_SHORT = {mine:"채굴실", trolley:"운반로", rest:"휴게실"};
+const GROUND = {mine:300, trolley:300, rest:302};
+const SLOTS = {mine:[88,164,240,318], trolley:[70,150,232,314], rest:[92,150,252,318]};
+const TEAMS = {
+  pickle:{label:"피클", color:"#ff9d5c", emoji:"🥒"},
+  museai:{label:"museai", color:"#5cc8ff", emoji:"🎧"},
+  dots:{label:"dots", color:"#a97bff", emoji:"⚫"},
+  other:{label:"기타 AI", color:"#5ff0b4", emoji:"🤖"}
+};
+const HELMETS = ["#ffc83d","#ff7a7a","#5cc8ff","#a97bff","#5ff0b4","#ff9d5c","#f4f4f4","#4c4c60"];
+const ORE = {
+  gold:{name:"금", cls:"gold"},
+  diamond:{name:"다이아", cls:"diamond"},
+  emerald:{name:"에메랄드", cls:"emerald"}
+};
+const LS_STATE = "ai-mining-camp.state.v2";
+const LS_AUTH  = "ai-mining-camp.auth.v2";
+
+/* ══════════════════════════════════════════════════════════
+   1. 보안 게이트 — SHA-256 해시만 보관 (평문 코드·PIN은 파일에 없음)
+   ══════════════════════════════════════════════════════════ */
+const GATE = {
+  /* 초대 코드 해시 (인증된 사람에게만 공유) */
+  invite: [
+    "f5693aa99345b4fadcb568310fe0aeaddec6c824a75b771c35166885947e27bf",
+    "5cc47ae10c32336202f71aa0e63270a702c3abe5e95df2ab944b87c088799afe"
+  ],
+  /* 2차 보안 PIN 해시 */
+  pin: "cb69775effd93fc34ef38dfbfcdc4c593b1a3d8e7ab70c0f05d627dbc5cbd298"
+};
+
+function toBytes(str){
+  /* UTF-8 인코딩 (crypto.subtle 없는 환경 대비) */
+  const out = [];
+  for (let i = 0; i < str.length; i++){
+    let c = str.charCodeAt(i);
+    if (c < 0x80) out.push(c);
+    else if (c < 0x800){ out.push(0xc0|(c>>6), 0x80|(c&63)); }
+    else if (c < 0xd800 || c >= 0xe000){ out.push(0xe0|(c>>12), 0x80|((c>>6)&63), 0x80|(c&63)); }
+    else { /* surrogate pair */
+      const c2 = str.charCodeAt(++i);
+      const cp = 0x10000 + ((c & 0x3ff) << 10) + (c2 & 0x3ff);
+      out.push(0xf0|(cp>>18), 0x80|((cp>>12)&63), 0x80|((cp>>6)&63), 0x80|(cp&63));
+    }
+  }
+  return new Uint8Array(out);
+}
+
+/* crypto.subtle 이 없는 환경(file:// 등)을 위한 순수 JS SHA-256 */
+const SHA_K = (function(){
+  const primes = [];
+  for (let n = 2; primes.length < 64; n++){
+    let ok = true;
+    for (let i = 0; i < primes.length; i++){ if (n % primes[i] === 0){ ok = false; break; } }
+    if (ok) primes.push(n);
+  }
+  return primes.map(function(p){ return Math.floor((Math.cbrt(p) % 1) * 4294967296) >>> 0; });
+})();
+const SHA_H0 = (function(){
+  const primes = [];
+  for (let n = 2; primes.length < 8; n++){
+    let ok = true;
+    for (let i = 0; i < primes.length; i++){ if (n % primes[i] === 0){ ok = false; break; } }
+    if (ok) primes.push(n);
+  }
+  return primes.map(function(p){ return Math.floor((Math.sqrt(p) % 1) * 4294967296) >>> 0; });
+})();
+
+function sha256JS(bytes){
+  const l = bytes.length;
+  const total = ((l + 9 + 63) >> 6) << 6;
+  const m = new Uint8Array(total);
+  m.set(bytes); m[l] = 0x80;
+  const dv = new DataView(m.buffer);
+  dv.setUint32(total - 4, (l * 8) >>> 0);
+  dv.setUint32(total - 8, Math.floor(l / 536870912));
+  const H = SHA_H0.slice();
+  const w = new Uint32Array(64);
+  for (let off = 0; off < total; off += 64){
+    for (let i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4);
+    for (let i = 16; i < 64; i++){
+      const s0 = ((w[i-15]>>>7)|(w[i-15]<<25)) ^ ((w[i-15]>>>18)|(w[i-15]<<14)) ^ (w[i-15]>>>3);
+      const s1 = ((w[i-2]>>>17)|(w[i-2]<<15)) ^ ((w[i-2]>>>19)|(w[i-2]<<13)) ^ (w[i-2]>>>10);
+      w[i] = (w[i-16] + s0 + w[i-7] + s1) >>> 0;
+    }
+    let a=H[0], b=H[1], c=H[2], d=H[3], e=H[4], f=H[5], g=H[6], h=H[7];
+    for (let i = 0; i < 64; i++){
+      const S1 = ((e>>>6)|(e<<26)) ^ ((e>>>11)|(e<<21)) ^ ((e>>>25)|(e<<7));
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (h + S1 + ch + SHA_K[i] + w[i]) >>> 0;
+      const S0 = ((a>>>2)|(a<<30)) ^ ((a>>>13)|(a<<19)) ^ ((a>>>22)|(a<<10));
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) >>> 0;
+      h=g; g=f; f=e; e=(d+t1)>>>0; d=c; c=b; b=a; a=(t1+t2)>>>0;
+    }
+    H[0]=(H[0]+a)>>>0; H[1]=(H[1]+b)>>>0; H[2]=(H[2]+c)>>>0; H[3]=(H[3]+d)>>>0;
+    H[4]=(H[4]+e)>>>0; H[5]=(H[5]+f)>>>0; H[6]=(H[6]+g)>>>0; H[7]=(H[7]+h)>>>0;
+  }
+  return H.map(function(x){ return ("00000000" + x.toString(16)).slice(-8); }).join("");
+}
+
+function sha256(text){
+  const bytes = toBytes(text);
+  if (window.crypto && window.crypto.subtle && window.crypto.subtle.digest){
+    return window.crypto.subtle.digest("SHA-256", bytes).then(function(buf){
+      return Array.prototype.map.call(new Uint8Array(buf), function(b){
+        return ("0" + b.toString(16)).slice(-2);
+      }).join("");
+    }).catch(function(){ return sha256JS(bytes); });
+  }
+  return Promise.resolve(sha256JS(bytes));
+}
+
+const gate = {
+  step: 1,
+  fails: 0,
+  lockedUntil: 0,
+  inviteOK: false,
+  el: document.getElementById("gate"),
+  input: document.getElementById("gate-input"),
+  label: document.getElementById("gate-label"),
+  err: document.getElementById("gate-error"),
+  submit: document.getElementById("gate-submit"),
+  card: document.getElementById("gate-card"),
+  step1: document.getElementById("step1"),
+  step2: document.getElementById("step2"),
+  sub: document.getElementById("gate-sub")
+};
+
+function isAuthed(){
+  try{
+    const raw = localStorage.getItem(LS_AUTH);
+    if (!raw) return false;
+    const o = JSON.parse(raw);
+    return !!(o && o.ok === true && o.level === 2);
+  }catch(e){ return false; }
+}
+function setAuthed(){
+  try{ localStorage.setItem(LS_AUTH, JSON.stringify({ok:true, level:2, at:Date.now()})); }catch(e){}
+}
+function clearAuthed(){
+  try{ localStorage.removeItem(LS_AUTH); }catch(e){}
+}
+
+function gateError(msg){
+  gate.err.textContent = msg || "";
+  gate.card.classList.remove("shake");
+  void gate.card.offsetWidth;
+  if (msg) gate.card.classList.add("shake");
+}
+
+function gateSetStep(n){
+  gate.step = n;
+  if (n === 1){
+    gate.label.textContent = "1단계 · 광산 초대 코드";
+    gate.input.placeholder = "초대 코드";
+    gate.input.type = "text";
+    gate.input.classList.remove("pin");
+    gate.input.value = "";
+    gate.step1.className = "step-dot active";
+    gate.step2.className = "step-dot";
+    gate.sub.innerHTML = "초대받은 근로자만 들어올 수 있는 광산이에요.<br>2단계 확인을 통과하면 바로 채굴장으로 들어갑니다.";
+  } else {
+    gate.label.textContent = "2단계 · 2차 보안 PIN";
+    gate.input.placeholder = "PIN 번호";
+    gate.input.type = "password";
+    gate.input.classList.add("pin");
+    gate.input.value = "";
+    gate.step1.className = "step-dot done";
+    gate.step2.className = "step-dot active";
+    gate.sub.innerHTML = "좋아요, 초대 코드가 확인됐어요.<br>마지막으로 PIN 번호를 입력해 주세요.";
+  }
+  gate.input.focus();
+}
+
+function gateLockout(){
+  const left = Math.ceil((gate.lockedUntil - Date.now()) / 1000);
+  if (left > 0){
+    gate.submit.disabled = true;
+    gate.input.disabled = true;
+    gateError(left + "초 뒤에 다시 시도할 수 있어요.");
+    setTimeout(function(){
+      if (Date.now() >= gate.lockedUntil){
+        gate.fails = 0;
+        gate.submit.disabled = false;
+        gate.input.disabled = false;
+        gateError("");
+        gate.input.focus();
+      } else gateLockout();
+    }, 1000);
+    return true;
+  }
+  return false;
+}
+
+async function gateSubmit(){
+  if (gateLockout()) return;
+  const value = (gate.input.value || "").trim();
+  if (!value){ gateError("값을 입력해 주세요."); gate.input.focus(); return; }
+  gate.submit.disabled = true;
+  try{
+    if (gate.step === 1){
+      const h = await sha256(value.toUpperCase().replace(/\s+/g, ""));
+      if (GATE.invite.indexOf(h) >= 0){
+        gate.inviteOK = true;
+        gateError("");
+        gateSetStep(2);
+      } else {
+        gateFail("초대 코드가 맞지 않아요.");
+      }
+    } else {
+      const h = await sha256(value.replace(/\s+/g, ""));
+      if (GATE.pin === h){
+        gateError("");
+        setAuthed();
+        unlock();
+        return;
+      }
+      gateFail("PIN 번호가 맞지 않아요.");
+    }
+  } finally {
+    gate.submit.disabled = false;
+  }
+}
+
+function gateFail(msg){
+  gate.fails++;
+  gate.input.value = "";
+  gate.input.focus();
+  if (gate.fails >= 5){
+    gate.lockedUntil = Date.now() + 20000;
+    gateLockout();
+    return;
+  }
+  gateError(msg + " (" + (5 - gate.fails) + "번 더 가능)");
+}
+
+function unlock(){
+  document.body.classList.remove("locked");
+  gate.el.classList.add("hidden");
+  startMine();
+}
+
+function lock(){
+  clearAuthed();
+  gate.el.classList.remove("hidden");
+  document.body.classList.add("locked");
+  gateSetStep(1);
+  gateError("");
+}
+
+document.getElementById("gate-form").addEventListener("submit", function(e){
+  e.preventDefault();
+  gateSubmit();
+});
+document.getElementById("btn-lock").addEventListener("click", function(){
+  if (confirm("광산을 잠글까요? 다시 들어오려면 초대 코드와 PIN이 필요합니다.")) lock();
+});
+
+/* ══════════════════════════════════════════════════════════
+   2. 유틸
+   ══════════════════════════════════════════════════════════ */
+const $ = function(s, r){ return (r || document).querySelector(s); };
+const $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+const uid = function(){ return Math.random().toString(36).slice(2, 9); };
+const pick = function(a){ return a[Math.floor(Math.random() * a.length)]; };
+const clamp = function(v, a, b){ return v < a ? a : (v > b ? b : v); };
+const won = function(n){ return Number(n).toLocaleString("ko-KR"); };
+
+function shade(hex, amt){
+  let c = String(hex).replace("#", "");
+  if (c.length === 3) c = c.split("").map(function(x){ return x + x; }).join("");
+  let r = parseInt(c.slice(0,2),16), g = parseInt(c.slice(2,4),16), b = parseInt(c.slice(4,6),16);
+  const f = function(v){ return clamp(Math.round(amt < 0 ? v * (1 + amt) : v + (255 - v) * amt), 0, 255); };
+  return "#" + [f(r), f(g), f(b)].map(function(v){ return ("0" + v.toString(16)).slice(-2); }).join("");
+}
+
+function parseSVG(markup){
+  const doc = new DOMParser().parseFromString(
+    '<svg xmlns="' + NS + '">' + markup + "</svg>", "image/svg+xml");
+  const first = doc.documentElement.firstElementChild;
+  return document.importNode(first, true);
+}
+
+function hhmm(){
+  const d = new Date();
+  return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+}
+
+/* ══════════════════════════════════════════════════════════
+   3. 상태
+   ══════════════════════════════════════════════════════════ */
+let state = {
+  workers: [],
+  resources: {gold:0, diamond:0, emerald:0},
+  autoRest: true
+};
+let selectedId = null;
+let started = false;
+
+function newWorker(name, team, character, helmet, zone){
+  return {
+    id: uid(),
+    name: name,
+    team: team,
+    character: character,
+    helmet: helmet,
+    zone: zone,
+    energy: 60 + Math.random() * 40,
+    message: "",
+    messageAt: 0,
+    autoResting: false
+  };
+}
+
+function seedState(){
+  return {
+    workers: [
+      newWorker("피클", "pickle", "potato", "#ffc83d", "mine"),
+      newWorker("museai", "museai", "sweet", "#5cc8ff", "trolley"),
+      newWorker("dots", "dots", "potato", "#a97bff", "rest")
+    ],
+    resources: {gold:0, diamond:0, emerald:0},
+    autoRest: true
+  };
+}
+
+function loadLocal(){
+  try{
+    const raw = localStorage.getItem(LS_STATE);
+    if (!raw) return seedState();
+    const o = JSON.parse(raw);
+    if (!o || !Array.isArray(o.workers) || !o.workers.length) return seedState();
+    o.resources = o.resources || {gold:0, diamond:0, emerald:0};
+    if (typeof o.autoRest !== "boolean") o.autoRest = true;
+    return o;
+  }catch(e){ return seedState(); }
+}
+
+let saveTimer = null;
+function saveLocal(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(function(){
+    try{
+      localStorage.setItem(LS_STATE, JSON.stringify({
+        workers: state.workers.map(function(w){
+          return {id:w.id, name:w.name, team:w.team, character:w.character,
+                  helmet:w.helmet, zone:w.zone, energy:Math.round(w.energy),
+                  message:w.message, messageAt:w.messageAt, autoResting:!!w.autoResting};
+        }),
+        resources: state.resources,
+        autoRest: state.autoRest
+      }));
+    }catch(e){}
+    updateDock();
+  }, 260);
+}
+
+/* ══════════════════════════════════════════════════════════
+   4. 맵 씬(배경) 그리기
+   ══════════════════════════════════════════════════════════ */
+function mineScene(){
+  const vein = function(x, y, s, c1, c2, c3){
+    return '<g class="vein" transform="translate(' + x + ',' + y + ') scale(' + s + ')">'
+      + '<polygon points="-16,-14 -2,-19 14,-11 9,4 -8,6" fill="' + c1 + '" stroke="' + c2 + '" stroke-width="1.4"/>'
+      + '<polygon points="-2,-19 14,-11 8,-2 -4,-4" fill="' + c3 + '" opacity=".85"/>'
+      + '<polygon points="-8,6 9,4 12,14 -6,15" fill="' + c2 + '" opacity=".65"/>'
+      + '<circle class="sparkle" cx="4" cy="-10" r="2.4" fill="#fff"/>'
+      + '<circle class="sparkle" cx="-9" cy="2" r="1.7" fill="#fff"/>'
+      + '<circle class="sparkle" cx="10" cy="9" r="1.5" fill="' + c3 + '"/>'
+      + '</g>';
+  };
+  return '<svg class="scene" viewBox="0 0 400 360" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'
+    + '<defs>'
+    + '<linearGradient id="M-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#241640"/><stop offset="55%" stop-color="#2b1b47"/><stop offset="100%" stop-color="#150e26"/></linearGradient>'
+    + '<linearGradient id="M-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1a3c"/><stop offset="100%" stop-color="#100a1c"/></linearGradient>'
+    + '<linearGradient id="M-wood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a5f38"/><stop offset="50%" stop-color="#6b4526"/><stop offset="100%" stop-color="#4b2f16"/></linearGradient>'
+    + '<radialGradient id="M-lamp"><stop offset="0" stop-color="#ffc46b" stop-opacity=".55"/><stop offset="1" stop-color="#ffc46b" stop-opacity="0"/></radialGradient>'
+    + '</defs>'
+    + '<rect width="400" height="360" fill="url(#M-bg)"/>'
+    + '<circle cx="52" cy="66" r="66" fill="url(#M-lamp)"/>'
+    + '<circle cx="352" cy="58" r="58" fill="url(#M-lamp)"/>'
+    + '<path d="M0 0 H400 V54 Q350 74 300 56 Q250 40 198 60 Q146 80 98 58 Q48 38 0 64 Z" fill="#1c1234"/>'
+    + '<path d="M0 60 Q60 90 120 70 Q172 54 222 78 Q272 100 332 74 Q370 58 400 78 V128 H0 Z" fill="#241838" opacity=".9"/>'
+    + '<path d="M64 62 l11 38 l11 -38 Z" fill="#2b1c46"/>'
+    + '<path d="M196 54 l9 30 l9 -30 Z" fill="#2b1c46"/>'
+    + '<path d="M300 58 l12 42 l12 -42 Z" fill="#2b1c46"/>'
+    /* 지지대 */
+    + '<rect x="42" y="44" width="17" height="256" rx="4" fill="url(#M-wood)"/>'
+    + '<rect x="342" y="44" width="17" height="256" rx="4" fill="url(#M-wood)"/>'
+    + '<rect x="30" y="34" width="342" height="18" rx="6" fill="url(#M-wood)"/>'
+    + '<rect x="30" y="52" width="342" height="5" rx="2.5" fill="#3a2412" opacity=".55"/>'
+    /* 광맥 */
+    + vein(96, 196, 1.15, "#ffcf4d", "#c9961f", "#fff3b8")
+    + vein(206, 132, 1.0, "#8fe9ff", "#3fa9c9", "#e9fcff")
+    + vein(318, 214, 0.95, "#5ff0b4", "#1f9c6b", "#d4ffe9")
+    + vein(150, 246, 0.6, "#ffcf4d", "#c9961f", "#fff3b8")
+    /* 바닥 */
+    + '<rect x="0" y="300" width="400" height="60" fill="url(#M-floor)"/>'
+    + '<ellipse cx="70" cy="330" rx="16" ry="5" fill="#1e1430"/>'
+    + '<ellipse cx="250" cy="338" rx="22" ry="6" fill="#1e1430"/>'
+    + '<ellipse cx="350" cy="322" rx="12" ry="4" fill="#241838"/>'
+    + '<ellipse cx="150" cy="318" rx="9" ry="3" fill="#241838"/>'
+    + '</svg>';
+}
+
+function trolleyScene(){
+  const beams = [36, 160, 284].map(function(x){
+    return '<rect x="' + x + '" y="96" width="15" height="206" rx="4" fill="url(#T-wood)"/>'
+      + '<rect x="' + (x - 8) + '" y="88" width="31" height="14" rx="4" fill="url(#T-wood)"/>';
+  }).join("");
+  let sleepers = "";
+  for (let x = 6; x < 400; x += 27){
+    sleepers += '<rect x="' + x + '" y="304" width="16" height="7" rx="2" fill="#4a4256"/>';
+  }
+  return '<svg class="scene" viewBox="0 0 400 360" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'
+    + '<defs>'
+    + '<linearGradient id="T-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141230"/><stop offset="70%" stop-color="#191539"/><stop offset="100%" stop-color="#0e0b1e"/></linearGradient>'
+    + '<linearGradient id="T-wood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a5330"/><stop offset="100%" stop-color="#4a2f16"/></linearGradient>'
+    + '<radialGradient id="T-lamp"><stop offset="0" stop-color="#ffe08a" stop-opacity=".5"/><stop offset="1" stop-color="#ffe08a" stop-opacity="0"/></radialGradient>'
+    + '</defs>'
+    + '<rect width="400" height="360" fill="url(#T-bg)"/>'
+    + '<path d="M0 360 V126 Q200 40 400 126 V360 Z" fill="#191540"/>'
+    + '<path d="M26 360 V134 Q200 58 374 134 V360 Z" fill="#100d26"/>'
+    + beams
+    + '<circle cx="100" cy="120" r="52" fill="url(#T-lamp)"/>'
+    + '<circle cx="300" cy="112" r="46" fill="url(#T-lamp)"/>'
+    + '<rect x="97" y="86" width="6" height="22" fill="#2b2547"/>'
+    + '<circle cx="100" cy="112" r="8" fill="#ffdf9a" opacity=".9"/>'
+    + '<rect x="297" y="76" width="6" height="22" fill="#2b2547"/>'
+    + '<circle cx="300" cy="102" r="7" fill="#ffdf9a" opacity=".9"/>'
+    + '<rect x="0" y="296" width="400" height="64" fill="#0d0a19"/>'
+    + sleepers
+    + '<rect x="0" y="300" width="400" height="3" fill="#8b8fa8" opacity=".85"/>'
+    + '<rect x="0" y="309" width="400" height="3" fill="#7a7e96" opacity=".7"/>'
+    + '<g id="trolley" transform="translate(120,0)">'
+    +   '<g id="trolley-ore"></g>'
+    +   '<path d="M-42,-52 L42,-52 L34,-8 L-34,-8 Z" fill="#6d5b8c" stroke="#3f3559" stroke-width="2"/>'
+    +   '<path d="M-42,-52 L42,-52 L38,-38 L-38,-38 Z" fill="#8874ac"/>'
+    +   '<rect x="-44" y="-56" width="88" height="7" rx="3" fill="#4a3f66"/>'
+    +   '<circle cx="-22" cy="-4" r="11" fill="#3a3350" stroke="#8b8fa8" stroke-width="2.5"/>'
+    +   '<circle cx="22" cy="-4" r="11" fill="#3a3350" stroke="#8b8fa8" stroke-width="2.5"/>'
+    +   '<g id="wheel-a"><line x1="-22" y1="-12" x2="-22" y2="4" stroke="#c3c7de" stroke-width="2"/><line x1="-30" y1="-4" x2="-14" y2="-4" stroke="#c3c7de" stroke-width="2"/></g>'
+    +   '<g id="wheel-b"><line x1="22" y1="-12" x2="22" y2="4" stroke="#c3c7de" stroke-width="2"/><line x1="14" y1="-4" x2="30" y2="-4" stroke="#c3c7de" stroke-width="2"/></g>'
+    + '</g>'
+    + '</svg>';
+}
+
+function restScene(){
+  let bulbs = "";
+  for (let i = 0; i <= 8; i++){
+    const t = i / 8;
+    const x = t * 400;
+    const y = 58 + Math.sin(t * Math.PI) * 46;
+    bulbs += '<circle class="bulb" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="3.6" fill="#ffd9a0"/>'
+      + '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="9" fill="#ffd9a0" opacity=".16"/>';
+  }
+  return '<svg class="scene" viewBox="0 0 400 360" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'
+    + '<defs>'
+    + '<linearGradient id="R-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#33203a"/><stop offset="60%" stop-color="#402741"/><stop offset="100%" stop-color="#1d1327"/></linearGradient>'
+    + '<radialGradient id="R-fire"><stop offset="0" stop-color="#ffb15c" stop-opacity=".55"/><stop offset="1" stop-color="#ffb15c" stop-opacity="0"/></radialGradient>'
+    + '<linearGradient id="R-flame" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff7a2f"/><stop offset="60%" stop-color="#ffb347"/><stop offset="100%" stop-color="#ffe6a1"/></linearGradient>'
+    + '</defs>'
+    + '<rect width="400" height="360" fill="url(#R-bg)"/>'
+    + '<rect x="0" y="0" width="400" height="300" fill="#3a2440" opacity=".55"/>'
+    + '<path d="M0 54 Q100 104 200 56 Q300 104 400 54" stroke="#2a1b30" stroke-width="2" fill="none"/>'
+    + bulbs
+    /* 소파 */
+    + '<g transform="translate(28,0)">'
+    +   '<rect x="0" y="252" width="104" height="34" rx="13" fill="#7c5074"/>'
+    +   '<rect x="0" y="228" width="104" height="30" rx="14" fill="#9a6490"/>'
+    +   '<rect x="8" y="236" width="40" height="20" rx="8" fill="#b07ba4" opacity=".65"/>'
+    +   '<rect x="56" y="236" width="40" height="20" rx="8" fill="#b07ba4" opacity=".4"/>'
+    +   '<rect x="6" y="278" width="18" height="12" rx="5" fill="#5d3a58"/>'
+    +   '<rect x="80" y="278" width="18" height="12" rx="5" fill="#5d3a58"/>'
+    + '</g>'
+    /* 커피머신 */
+    + '<g transform="translate(316,0)">'
+    +   '<rect x="0" y="236" width="54" height="66" rx="8" fill="#3b2b46" stroke="#584066" stroke-width="1.5"/>'
+    +   '<rect x="6" y="244" width="42" height="20" rx="5" fill="#221a2c"/>'
+    +   '<circle cx="14" cy="254" r="3" fill="#ff8f6b"/><circle cx="34" cy="254" r="3" fill="#7ee0a8"/>'
+    +   '<rect x="12" y="272" width="30" height="16" rx="4" fill="#1c1425"/>'
+    +   '<path d="M18 288 l0 10 l18 0 l0 -10 z" fill="#f0e6dc" opacity=".85"/>'
+    +   '<path class="steam d1" d="M27 268 q4 -8 0 -14" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/>'
+    +   '<path class="steam d2" d="M27 268 q-4 -8 0 -14" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/>'
+    + '</g>'
+    /* 러그 */
+    + '<ellipse cx="205" cy="316" rx="152" ry="26" fill="#4d2f4a" opacity=".75"/>'
+    /* 모닥불 */
+    + '<circle cx="212" cy="296" r="66" fill="url(#R-fire)"/>'
+    + '<rect x="180" y="296" width="64" height="10" rx="5" fill="#4b3220"/>'
+    + '<rect x="192" y="300" width="42" height="9" rx="4" fill="#3b2718"/>'
+    + '<g transform="translate(212,296)">'
+    +   '<path class="flame" d="M0 -46 C10 -30 16 -20 12 -8 C9 0 -9 0 -12 -8 C-16 -20 -10 -30 0 -46 Z" fill="url(#R-flame)"/>'
+    +   '<path class="flame" d="M0 -32 C6 -22 9 -14 7 -7 C5 -1 -5 -1 -7 -7 C-9 -14 -6 -22 0 -32 Z" fill="#ffd28a"/>'
+    +   '<path class="flame" d="M0 -22 C3 -16 5 -11 4 -6 C3 -2 -3 -2 -4 -6 C-5 -11 -3 -16 0 -22 Z" fill="#fff3c7"/>'
+    + '</g>'
+    + '<rect x="0" y="300" width="400" height="60" fill="#2a1b2e"/>'
+    + '<rect x="0" y="300" width="400" height="4" fill="#3b2740"/>'
+    + '</svg>';
+}
+
+/* ══════════════════════════════════════════════════════════
+   5. 캐릭터 그리기
+   ══════════════════════════════════════════════════════════ */
+function characterMarkup(w){
+  const potato = w.character !== "sweet";
+  const helmet = w.helmet || "#ffc83d";
+  const hDark = shade(helmet, -0.42);
+  const skin = potato ? "#e2ab60" : "#7b4cb3";
+  const skinDark = potato ? "#b8803c" : "#59308b";
+  const skinLight = potato ? "#f4cd8e" : "#a479da";
+  const outline = potato ? "#8a5a24" : "#3d1f63";
+
+  const eyeY = potato ? -33 : -36;
+  const eyeDX = potato ? 11 : 9;
+  const blushY = potato ? -26 : -29;
+  const blushDX = potato ? 19 : 15;
+
+  const body = potato
+    ? '<ellipse cx="0" cy="-28" rx="29" ry="25" fill="' + skin + '" stroke="' + outline + '" stroke-width="2"/>'
+      + '<ellipse cx="-24" cy="-18" rx="8.5" ry="7" fill="' + skin + '" stroke="' + outline + '" stroke-width="1.8"/>'
+      + '<ellipse cx="23" cy="-15" rx="7.5" ry="6.2" fill="' + skin + '" stroke="' + outline + '" stroke-width="1.8"/>'
+      + '<ellipse cx="-9" cy="-38" rx="13" ry="8" fill="' + skinLight + '" opacity=".5"/>'
+      + '<ellipse cx="-15" cy="-19" rx="2.3" ry="1.7" fill="' + skinDark + '" opacity=".75"/>'
+      + '<ellipse cx="7" cy="-13" rx="2" ry="1.5" fill="' + skinDark + '" opacity=".75"/>'
+      + '<ellipse cx="17" cy="-33" rx="1.8" ry="1.3" fill="' + skinDark + '" opacity=".75"/>'
+    : '<path d="M0,-62 C19,-62 27,-42 25,-22 C23,-6 13,-2 0,-2 C-13,-2 -23,-6 -25,-22 C-27,-42 -19,-62 0,-62 Z" fill="' + skin + '" stroke="' + outline + '" stroke-width="2"/>'
+      + '<path d="M-7,-55 C4,-58 12,-45 11,-32 C10,-21 3,-18 -3,-21 C-9,-24 -11,-42 -7,-55 Z" fill="' + skinLight + '" opacity=".42"/>'
+      + '<path d="M-9,-13 C-3,-8 5,-8 10,-13 C10,-5 5,-2 0,-2 C-5,-2 -10,-5 -9,-13 Z" fill="#ffd98a" opacity=".92"/>'
+      + '<ellipse cx="16" cy="-46" rx="1.8" ry="1.3" fill="' + skinDark + '" opacity=".7"/>';
+
+  const helmetDome = potato
+    ? '<path d="M-30,-47 A30,26 0 0 1 30,-47 Z" fill="' + helmet + '" stroke="' + hDark + '" stroke-width="1.6"/>'
+    : '<path d="M-24,-55 A24,22 0 0 1 24,-55 Z" fill="' + helmet + '" stroke="' + hDark + '" stroke-width="1.6"/>';
+  const helmetBrim = potato
+    ? '<rect x="-36" y="-49" width="72" height="6.5" rx="3.2" fill="' + hDark + '"/>'
+    : '<rect x="-30" y="-56" width="60" height="6" rx="3" fill="' + hDark + '"/>';
+  const helmetRidge = potato
+    ? '<rect x="-3.5" y="-71" width="7" height="24" rx="3.5" fill="' + hDark + '" opacity=".55"/>'
+    : '<rect x="-3.5" y="-75" width="7" height="20" rx="3.5" fill="' + hDark + '" opacity=".55"/>';
+  const helmetLamp = '<circle cx="0" cy="-58" r="4.2" fill="#fff6c9" stroke="' + hDark + '" stroke-width="1.2"/>'
+    + '<circle cx="0" cy="-58" r="7" fill="#fff6c9" opacity=".28"/>';
+
+  const armDX = potato ? 26 : 21;
+
+  return '<g class="worker-body">'
+    /* 그림자 */
+    + '<ellipse cx="0" cy="1" rx="24" ry="5" fill="#000" opacity=".33"/>'
+    /* 뒤쪽 팔 */
+    + '<ellipse cx="' + (-armDX) + '" cy="-24" rx="6.2" ry="10" fill="' + skinDark + '" opacity=".95"/>'
+    /* 몸통 */
+    + body
+    /* 눈 */
+    + '<ellipse cx="' + (-eyeDX) + '" cy="' + eyeY + '" rx="4.4" ry="4.8" fill="#2a1a10"/>'
+    + '<ellipse cx="' + eyeDX + '" cy="' + eyeY + '" rx="4.4" ry="4.8" fill="#2a1a10"/>'
+    + '<circle cx="' + (-eyeDX + 1.4) + '" cy="' + (eyeY - 1.6) + '" r="1.5" fill="#fff"/>'
+    + '<circle cx="' + (eyeDX + 1.4) + '" cy="' + (eyeY - 1.6) + '" r="1.5" fill="#fff"/>'
+    /* 볼터치 */
+    + '<ellipse cx="' + (-blushDX) + '" cy="' + blushY + '" rx="5" ry="3.4" fill="#ff9aa8" opacity=".55"/>'
+    + '<ellipse cx="' + blushDX + '" cy="' + blushY + '" rx="5" ry="3.4" fill="#ff9aa8" opacity=".55"/>'
+    /* 입 */
+    + '<path d="M-4,' + (eyeY + 9) + ' q4,4 8,0" stroke="#6a3f1c" stroke-width="1.6" fill="none" stroke-linecap="round"/>'
+    /* 다리 */
+    + '<ellipse cx="-9" cy="-3" rx="7" ry="4.5" fill="' + skinDark + '"/>'
+    + '<ellipse cx="9" cy="-3" rx="7" ry="4.5" fill="' + skinDark + '"/>'
+    /* 안전모 */
+    + helmetDome + helmetBrim + helmetRidge + helmetLamp
+    /* 앞쪽 팔 — 채굴(곡괭이) */
+    + '<g class="pose pose-mine">'
+    +   '<g class="swing">'
+    +     '<ellipse cx="' + (armDX + 1) + '" cy="-22" rx="6.4" ry="9.5" fill="' + skin + '" stroke="' + outline + '" stroke-width="1.4"/>'
+    +     '<g transform="translate(' + (armDX + 3) + ',-24)">'
+    +       '<rect x="-2" y="-34" width="4.6" height="40" rx="2.2" fill="#a9752f" stroke="#6d4a1c" stroke-width="1"/>'
+    +       '<path d="M-14,-40 q12,-11 26,0 q-6,7 -13,7 q-7,0 -13,-7 Z" fill="#cfd8e6" stroke="#7d8a9c" stroke-width="1.2"/>'
+    +       '<path d="M-14,-40 q6,-4 13,-4 q7,0 13,4" stroke="#9aa7ba" stroke-width="1" fill="none"/>'
+    +     '</g>'
+    +   '</g>'
+    + '</g>'
+    /* 앞쪽 팔 — 운반(광석) */
+    + '<g class="pose pose-carry">'
+    +   '<ellipse cx="' + (armDX + 2) + '" cy="-26" rx="6.6" ry="9" fill="' + skin + '" stroke="' + outline + '" stroke-width="1.4"/>'
+    +   '<polygon points="' + (armDX - 4) + ',-38 ' + (armDX + 8) + ',-42 ' + (armDX + 14) + ',-33 ' + (armDX + 5) + ',-29" fill="#ffcf4d" stroke="#c79a1e" stroke-width="1.2"/>'
+    +   '<polygon points="' + (armDX + 2) + ',-40 ' + (armDX + 11) + ',-38 ' + (armDX + 8) + ',-33" fill="#fff3b8" opacity=".8"/>'
+    + '</g>'
+    /* 앞쪽 팔 — 휴식(커피) */
+    + '<g class="pose pose-rest">'
+    +   '<ellipse cx="' + (armDX - 2) + '" cy="-20" rx="6.4" ry="8.4" fill="' + skin + '" stroke="' + outline + '" stroke-width="1.4"/>'
+    +   '<path d="M' + (armDX - 8) + ',-26 h13 v8 a6.5,6.5 0 0 1 -13,0 z" fill="#fdf6ec" stroke="#c9b79c" stroke-width="1.1"/>'
+    +   '<path d="M' + (armDX + 4) + ',-24 q5,0 5,3 q0,3 -5,3" fill="none" stroke="#c9b79c" stroke-width="1.2"/>'
+    +   '<path class="steam" d="M' + (armDX - 2) + ',-30 q3,-5 0,-9" stroke="#fff" stroke-width="1.4" fill="none" opacity=".5" stroke-linecap="round"/>'
+    + '</g>'
+    + '</g>';
+}
+
+function mountWorker(w){
+  const body = $('[data-body="' + w.zone + '"]');
+  if (!body) return;
+  const svg = body.querySelector("svg");
+  let layer = svg.querySelector("g.chars");
+  if (!layer){
+    layer = parseSVG('<g class="chars"></g>');
+    svg.appendChild(layer);
+  }
+  const g = parseSVG('<g class="worker spawn" data-id="' + w.id + '">' + characterMarkup(w) + '</g>');
+  layer.appendChild(g);
+  g.addEventListener("pointerdown", function(e){
+    e.stopPropagation();
+    select(w.id);
+  });
+  w._el = g;
+  w._q = {
+    swing: g.querySelector(".swing"),
+    poses: {
+      mine: g.querySelector(".pose-mine"),
+      carry: g.querySelector(".pose-carry"),
+      rest: g.querySelector(".pose-rest")
+    },
+    bubble: null
+  };
+  w._phase = Math.random() * 6.28;
+  w._x = SLOTS[w.zone][0];
+  w._y = GROUND[w.zone];
+  setTimeout(function(){ g.classList.remove("spawn"); }, 500);
+}
+
+function unmountWorker(w){
+  if (w._el && w._el.parentNode) w._el.parentNode.removeChild(w._el);
+  if (w._bubble && w._bubble.parentNode) w._bubble.parentNode.removeChild(w._bubble);
+  w._el = null; w._q = null; w._bubble = null;
+}
+
+function remountAll(){
+  state.workers.forEach(function(w){ unmountWorker(w); mountWorker(w); });
+  renderWorkerList();
+}
+
+/* ══════════════════════════════════════════════════════════
+   6. 애니메이션 루프
+   ══════════════════════════════════════════════════════════ */
+let lastT = 0;
+let trolleyX = 120;
+let trolleyDir = 1;
+let syncTick = 0;
+
+const LINES = {
+  mine: ["광맥이 반짝인다…!", "한 삽 더!", "다이아 냄새가 나는데?", "오늘 광량 좋은데요?", "여기 금맥인 것 같아!", "곡괭이가 신난다 ⛏"],
+  carry: ["트롤리에 실어 보낼게요!", "레일 상태 좋아요~", "무거워…! 조금만 비켜줘요", "이번 광차는 금이에요!", "왕복 3번째! 힘내자"],
+  rest: ["커피 한 잔 하실 분?", "모닥불 좋다… 🔥", "충전 중입니다 ☕", "여기 진짜 아늑하다", "잠깐만 쉬고 다시 갈게요", "몸이 녹는다…", "에너지 회복 중~"]
+};
+
+function updateWorker(w, dt, t){
+  const total = state.workers.filter(function(x){ return x.zone === w.zone; }).length;
+  const idx = state.workers.filter(function(x){ return x.zone === w.zone; }).indexOf(w);
+  const slot = SLOTS[w.zone][idx % SLOTS[w.zone].length];
+  const mode = w.zone === "mine" ? "mine" : (w.zone === "trolley" ? "carry" : "rest");
+  let feetY = GROUND[w.zone];
+  let x = slot;
+  let bob = 0;
+  let swing = 0;
+
+  if (mode === "mine"){
+    w.energy = Math.max(0, w.energy - 0.34 * dt);
+    swing = -58 + 82 * Math.abs(Math.sin(t * 4.4 + w._phase));
+    bob = Math.abs(Math.sin(t * 4.4 + w._phase)) * -2;
+    w._carry = (w._carry || 0) + dt * 0.62;
+    if (w._carry >= 1){ w._carry = 0; yieldOre(w, x, feetY - 60); }
+  } else if (mode === "carry"){
+    w.energy = Math.max(0, w.energy - 0.22 * dt);
+    const span = 118;
+    const p = (t * 0.22 + w._phase) % 2;
+    x = slot * 0.55 + 46 + (p < 1 ? p : 2 - p) * span;
+    bob = Math.abs(Math.sin(t * 7 + w._phase)) * -3.2;
+    w._carry = (w._carry || 0) + dt * 0.28;
+    if (w._carry >= 1){ w._carry = 0; }
+  } else {
+    w.energy = Math.min(100, w.energy + 1.55 * dt);
+    bob = Math.sin(t * 1.5 + w._phase) * -1.1;
+    if (Math.random() < dt * 0.11) chatter(w, "rest");
+  }
+
+  /* 자동 휴식 */
+  if (state.autoRest){
+    if (w.zone !== "rest" && w.energy <= 8 && !w.autoResting){
+      w.autoResting = true;
+      moveWorker(w, "rest", true);
+      say(w, "에너지가 바닥! 잠깐 쉬다 올게요", true);
+    } else if (w.zone === "rest" && w.autoResting && w.energy >= 94){
+      w.autoResting = false;
+      moveWorker(w, "mine", true);
+      say(w, "충전 완료! 다시 캐러 갑니다 ⛏", true);
+    }
+  }
+  if (w.zone === "rest") feetY -= 2;
+
+  if (w._el){
+    w._el.setAttribute("transform", "translate(" + x.toFixed(1) + "," + (feetY + bob).toFixed(1) + ")");
+    if (w._q && w._q.swing && mode === "mine") w._q.swing.setAttribute("transform", "rotate(" + swing.toFixed(1) + " 27 -24)");
+    if (w._q && w._q.poses){
+      for (const k in w._q.poses){
+        w._q.poses[k].style.display = (k === mode) ? "" : "none";
+      }
+    }
+    if (mode === "carry" && w._q && w._q.swing) w._q.swing.setAttribute("transform", "rotate(0 27 -24)");
+  }
+  w._x = x; w._y = feetY + bob;
+
+  /* 말풍선 */
+  updateBubble(w);
+}
+
+function yieldOre(w, x, y){
+  const r = Math.random();
+  const type = r < 0.5 ? "gold" : (r < 0.82 ? "emerald" : "diamond");
+  state.resources[type] = (state.resources[type] || 0) + 1;
+  floatText(w.zone, x, y, "+1", ORE[type].cls);
+  paintResources();
+  if (Math.random() < 0.25) logActivity(w.name + "님이 " + ORE[type].name + " 1개를 캤어요");
+  saveLocal();
+  queuePush();
+}
+
+function floatText(zoneName, x, y, text, cls){
+  const box = $('[data-bubbles="' + zoneName + '"]');
+  if (!box) return;
+  const el = document.createElement("div");
+  el.className = "float " + (cls || "");
+  el.textContent = text;
+  el.style.left = (x / 400 * 100) + "%";
+  el.style.top = (y / 360 * 100) + "%";
+  box.appendChild(el);
+  setTimeout(function(){ if (el.parentNode) el.parentNode.removeChild(el); }, 1050);
+}
+
+function chatter(w, kind){
+  const pool = LINES[kind] || LINES.mine;
+  const hasUser = w.message && (Date.now() - (w.messageAt || 0) < 8000);
+  if (hasUser) return;
+  say(w, pick(pool), true);
+}
+
+function say(w, text, auto){
+  w.message = text;
+  w.messageAt = Date.now();
+  updateBubble(w);
+  if (!auto){ saveLocal(); queuePush(); }
+}
+
+function updateBubble(w){
+  const active = w.message && (Date.now() - (w.messageAt || 0) < 8000);
+  if (!active){
+    if (w._bubble){ w._bubble.remove(); w._bubble = null; }
+    return;
+  }
+  const box = $('[data-bubbles="' + w.zone + '"]');
+  if (!box){
+    if (w._bubble){ w._bubble.remove(); w._bubble = null; }
+    return;
+  }
+  if (!w._bubble || w._bubble.parentNode !== box){
+    if (w._bubble) w._bubble.remove();
+    w._bubble = document.createElement("div");
+    w._bubble.className = "bubble";
+    box.appendChild(w._bubble);
+  }
+  if (w._bubble.textContent !== w.message) w._bubble.textContent = w.message;
+  w._bubble.style.left = ((w._x || 200) / 400 * 100) + "%";
+  w._bubble.style.top = (((w._y || 300) - 86) / 360 * 100) + "%";
+}
+
+function loop(now){
+  if (!started) return;
+  if (!lastT) lastT = now;
+  const t = now / 1000;
+  const dt = Math.min(0.05, (now - lastT) / 1000);
+  lastT = now;
+
+  state.workers.forEach(function(w){
+    if (!w._el) mountWorker(w);
+    updateWorker(w, dt, t);
+  });
+
+  /* 트롤리 */
+  const tr = document.getElementById("trolley");
+  if (tr){
+    trolleyX += trolleyDir * 46 * dt;
+    if (trolleyX > 316){ trolleyX = 316; trolleyDir = -1; }
+    if (trolleyX < 84){ trolleyX = 84; trolleyDir = 1; }
+    tr.setAttribute("transform", "translate(" + trolleyX.toFixed(1) + ",0)");
+    const wa = document.getElementById("wheel-a"), wb = document.getElementById("wheel-b");
+    const rot = (trolleyX * 12) % 360;
+    if (wa) wa.setAttribute("transform", "rotate(" + rot.toFixed(1) + " -22 -4)");
+    if (wb) wb.setAttribute("transform", "rotate(" + rot.toFixed(1) + " 22 -4)");
+  }
+
+  syncTick += dt;
+  if (syncTick > 6){ syncTick = 0; updateDock(); saveLocal(); }
+
+  requestAnimationFrame(loop);
+}
+
+/* ══════════════════════════════════════════════════════════
+   7. UI — 자원/목록/패널
+   ══════════════════════════════════════════════════════════ */
+let shownRes = {gold:-1, diamond:-1, emerald:-1};
+function paintResources(){
+  ["gold","diamond","emerald"].forEach(function(k){
+    const el = document.getElementById("res-" + k);
+    if (!el) return;
+    const v = state.resources[k] || 0;
+    if (shownRes[k] !== v){
+      el.textContent = won(v);
+      const box = el.closest(".res");
+      box.classList.remove("pop");
+      void box.offsetWidth;
+      box.classList.add("pop");
+      setTimeout(function(){ box.classList.remove("pop"); }, 220);
+      shownRes[k] = v;
+    }
+  });
+}
+
+function renderWorkerList(){
+  const ul = document.getElementById("worker-list");
+  if (!ul) return;
+  ul.innerHTML = "";
+  state.workers.forEach(function(w){
+    const t = TEAMS[w.team] || TEAMS.other;
+    const li = document.createElement("li");
+    li.className = "wrow" + (w.id === selectedId ? " sel" : "");
+    li.innerHTML = '<span class="avatar" style="background:' + shade(t.color, -0.55) + ';color:' + t.color + '">'
+      + (w.character === "sweet" ? "🍠" : "🥔") + '</span>'
+      + '<span class="nm">' + escapeHtml(w.name) + '</span>'
+      + '<span class="ebar"><i style="width:' + Math.round(w.energy) + '%"></i></span>'
+      + '<span class="zn">' + ZONE_SHORT[w.zone] + '</span>';
+    li.addEventListener("click", function(){ select(w.id); });
+    ul.appendChild(li);
+  });
+  const c = document.getElementById("worker-count");
+  if (c) c.textContent = state.workers.length;
+  paintResources();
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+
+function select(id){
+  selectedId = id;
+  state.workers.forEach(function(w){
+    if (w._el) w._el.classList.toggle("sel", w.id === id);
+  });
+  renderWorkerList();
+  renderDetail();
+}
+
+function renderDetail(){
+  const w = state.workers.find(function(x){ return x.id === selectedId; });
+  const box = document.getElementById("detail");
+  if (!box) return;
+  if (!w){ box.classList.add("hidden"); return; }
+  box.classList.remove("hidden");
+  const t = TEAMS[w.team] || TEAMS.other;
+  const av = document.getElementById("d-avatar");
+  av.textContent = w.character === "sweet" ? "🍠" : "🥔";
+  av.style.background = shade(t.color, -0.55);
+  av.style.color = t.color;
+  document.getElementById("d-name").textContent = w.name;
+  const tag = document.getElementById("d-team");
+  tag.textContent = t.label;
+  tag.style.color = t.color;
+  $$("#d-zones button").forEach(function(b){
+    b.classList.toggle("on", b.dataset.move === w.zone);
+  });
+  const msgInput = document.getElementById("d-msg");
+  if (document.activeElement !== msgInput) msgInput.value = "";
+  paintEnergy();
+}
+
+function paintEnergy(){
+  const w = state.workers.find(function(x){ return x.id === selectedId; });
+  if (!w) return;
+  const bar = document.getElementById("d-energy");
+  const txt = document.getElementById("d-energy-txt");
+  if (bar) bar.style.width = clamp(w.energy, 0, 100) + "%";
+  if (txt) txt.textContent = Math.round(w.energy) + "%";
+}
+
+const QUICK = ["오늘 광량 최고!", "커피 한 잔 하실 분?", "다이아 나왔다!", "잠깐 쉬는 중~", "같이 힘내요!"];
+
+function buildQuick(){
+  const box = document.getElementById("d-quick");
+  if (!box || box.dataset.built) return;
+  box.dataset.built = "1";
+  QUICK.forEach(function(q){
+    const b = document.createElement("button");
+    b.textContent = q;
+    b.addEventListener("click", function(){
+      const w = current(); if (!w) return;
+      say(w, q, false);
+      logActivity(w.name + ": " + q);
+    });
+    box.appendChild(b);
+  });
+}
+
+function current(){ return state.workers.find(function(x){ return x.id === selectedId; }); }
+
+function moveWorker(w, zone, silent){
+  if (!zone || w.zone === zone) return;
+  w.zone = zone;
+  if (!silent) logActivity(w.name + "님이 " + ZONE_NAME[zone] + "(으)로 이동했어요");
+  if (w.autoResting && zone !== "rest") w.autoResting = false;
+  /* 옮겨 그리기 */
+  unmountWorker(w);
+  mountWorker(w);
+  if (w.id === selectedId) select(w.id); else renderWorkerList();
+  saveLocal(); queuePush();
+}
+
+function logActivity(text){
+  const ul = document.getElementById("activity");
+  if (!ul) return;
+  const li = document.createElement("li");
+  li.innerHTML = '<span class="t">' + hhmm() + '</span><span>' + escapeHtml(text) + '</span>';
+  ul.insertBefore(li, ul.firstChild);
+  while (ul.children.length > 24) ul.removeChild(ul.lastChild);
+}
+
+/* ══════════════════════════════════════════════════════════
+   8. 근로자 추가 / 삭제
+   ══════════════════════════════════════════════════════════ */
+let addDraft = {team:"pickle", character:"potato", helmet:HELMETS[0]};
+
+function buildSwatches(){
+  const box = document.getElementById("add-helmet");
+  if (!box || box.dataset.built) return;
+  box.dataset.built = "1";
+  HELMETS.forEach(function(c, i){
+    const b = document.createElement("button");
+    b.className = "sw" + (i === 0 ? " on" : "");
+    b.style.background = c;
+    b.dataset.color = c;
+    b.title = c;
+    b.addEventListener("click", function(){
+      addDraft.helmet = c;
+      $$("#add-helmet .sw").forEach(function(x){ x.classList.remove("on"); });
+      b.classList.add("on");
+    });
+    box.appendChild(b);
+  });
+}
+
+function openAdd(){
+  document.getElementById("modal-add").classList.remove("hidden");
+  buildSwatches();
+  const nameInput = document.getElementById("add-name");
+  const t = TEAMS[addDraft.team] || TEAMS.other;
+  const sameTeam = state.workers.filter(function(w){ return w.team === addDraft.team; }).length;
+  nameInput.value = sameTeam ? (t.label + " " + (sameTeam + 1) + "호") : t.label;
+  setTimeout(function(){ nameInput.focus(); nameInput.select(); }, 60);
+}
+
+function submitAdd(){
+  const name = (document.getElementById("add-name").value || "").trim() || "이름없는 AI";
+  const team = addDraft.team;
+  const character = addDraft.character;
+  const helmet = addDraft.helmet;
+  const zone = state.workers.length < 3 ? "mine" : pick(["mine","mine","trolley","rest"]);
+  const w = newWorker(name, team, character, helmet, zone);
+  w.energy = 100;
+  state.workers.push(w);
+  mountWorker(w);
+  renderWorkerList();
+  select(w.id);
+  say(w, "새로 왔어요! 잘 부탁해요 ⛏", false);
+  logActivity(name + "님이 광산에 투입됐어요 (" + (TEAMS[team] || TEAMS.other).label + ")");
+  document.getElementById("modal-add").classList.add("hidden");
+  saveLocal(); queuePush();
+}
+
+function removeWorker(id){
+  const w = state.workers.find(function(x){ return x.id === id; });
+  if (!w) return;
+  if (!confirm(w.name + "님을 광산에서 내보낼까요?")) return;
+  unmountWorker(w);
+  state.workers = state.workers.filter(function(x){ return x.id !== id; });
+  if (selectedId === id) selectedId = null;
+  renderWorkerList(); renderDetail();
+  logActivity(w.name + "님이 광산을 떠났어요");
+  saveLocal(); queuePush();
+}
+
+/* ══════════════════════════════════════════════════════════
+   9. 실시간 DB (Firebase Realtime Database REST + SSE)
+   ══════════════════════════════════════════════════════════ */
+const sync = {
+  mode: "local",
+  dbUrl: "",
+  clientId: uid(),
+  es: null,
+  pushTimer: null,
+  lastPush: 0,
+  lastRemote: 0,
+  peers: {},
+  applying: false
+};
+
+function normUrl(u){
+  return String(u || "").trim().replace(/\/+$/, "").replace(/\/mine(\.json)?$/, "").replace(/\.json$/, "");
+}
+
+function snapshot(){
+  return {
+    v: 1,
+    updatedAt: Date.now(),
+    by: sync.clientId,
+    resources: {gold: state.resources.gold || 0, diamond: state.resources.diamond || 0, emerald: state.resources.emerald || 0},
+    workers: state.workers.map(function(w){
+      return {
+        id: w.id, name: w.name, team: w.team, character: w.character,
+        helmet: w.helmet, zone: w.zone, energy: Math.round(w.energy),
+        message: w.message || "", messageAt: w.messageAt || 0
+      };
+    })
+  };
+}
+
+function applySnapshot(snap){
+  if (!snap || !Array.isArray(snap.workers)) return;
+  if (snap.by === sync.clientId) return;
+  if ((snap.updatedAt || 0) <= sync.lastRemote) return;
+  sync.lastRemote = snap.updatedAt || 0;
+  sync.applying = true;
+
+  const keep = {};
+  state.workers.forEach(function(w){ keep[w.id] = w; });
+
+  const next = snap.workers.slice(0, 24).map(function(sw){
+    const ex = keep[sw.id];
+    if (ex){
+      ex.name = sw.name; ex.team = sw.team; ex.character = sw.character;
+      ex.helmet = sw.helmet;
+      if (ex.zone !== sw.zone && ZONES.indexOf(sw.zone) >= 0){
+        ex.zone = sw.zone;
+        unmountWorker(ex); mountWorker(ex);
+      }
+      ex.message = sw.message || "";
+      ex.messageAt = sw.messageAt || 0;
+      if (typeof sw.energy === "number" && Math.abs(sw.energy - ex.energy) > 25) ex.energy = sw.energy;
+      return ex;
+    }
+    const nw = newWorker(sw.name || "AI", sw.team || "other", sw.character || "potato",
+                         sw.helmet || HELMETS[0], ZONES.indexOf(sw.zone) >= 0 ? sw.zone : "mine");
+    nw.id = sw.id || uid();
+    nw.energy = typeof sw.energy === "number" ? sw.energy : 80;
+    nw.message = sw.message || "";
+    nw.messageAt = sw.messageAt || 0;
+    mountWorker(nw);
+    return nw;
+  });
+
+  /* 사라진 워커 정리 */
+  state.workers.forEach(function(w){
+    if (!next.some(function(x){ return x.id === w.id; })) unmountWorker(w);
+  });
+  state.workers = next;
+  state.resources = {
+    gold: (snap.resources && snap.resources.gold) || 0,
+    diamond: (snap.resources && snap.resources.diamond) || 0,
+    emerald: (snap.resources && snap.resources.emerald) || 0
+  };
+  shownRes = {gold:-1, diamond:-1, emerald:-1};
+  renderWorkerList();
+  if (selectedId) select(selectedId);
+  sync.applying = false;
+  updateDock();
+}
+
+function queuePush(){
+  if (sync.mode !== "live") return;
+  clearTimeout(sync.pushTimer);
+  sync.pushTimer = setTimeout(pushNow, 320);
+}
+
+async function pushNow(){
+  if (sync.mode !== "live" || !sync.dbUrl) return;
+  try{
+    await fetch(sync.dbUrl + "/mine/state.json", {
+      method: "PUT",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(snapshot())
+    });
+    sync.lastPush = Date.now();
+    updateDock();
+  }catch(e){ /* 오프라인이면 조용히 넘어감 */ }
+}
+
+function rootSet(tree, path, value){
+  const parts = String(path || "/").split("/").filter(Boolean);
+  if (!parts.length) return value;
+  let node = tree;
+  for (let i = 0; i < parts.length - 1; i++){
+    if (typeof node[parts[i]] !== "object" || node[parts[i]] === null) node[parts[i]] = {};
+    node = node[parts[i]];
+  }
+  if (value === null) delete node[parts[parts.length - 1]];
+  else node[parts[parts.length - 1]] = value;
+  return tree;
+}
+
+function connectDb(url){
+  url = normUrl(url);
+  if (!/^https:\/\//.test(url)) throw new Error("https:// 로 시작하는 Firebase Realtime Database 주소를 넣어 주세요.");
+  if (!/firebaseio\.com|firebasedatabase\.app/.test(url)){
+    throw new Error("Firebase Realtime Database 주소가 아니에요. (예: https://내프로젝트-default-rtdb.firebaseio.com)");
+  }
+  disconnectDb(true);
+  sync.dbUrl = url;
+  sync.mode = "live";
+  try{ localStorage.setItem("ai-mining-camp.db", url); }catch(e){}
+
+  let tree = {};
+  try{
+    sync.es = new EventSource(url + "/mine.json");
+    sync.es.addEventListener("put", function(ev){
+      try{
+        const msg = JSON.parse(ev.data);
+        tree = rootSet(msg.path === null ? {} : tree, msg.path || "/", msg.data);
+        if (msg.path === "/" ) tree = msg.data || {};
+        if (tree.state) applySnapshot(tree.state);
+        updatePeers(tree.peers || {});
+      }catch(e){}
+    });
+    sync.es.addEventListener("patch", function(ev){
+      try{
+        const msg = JSON.parse(ev.data);
+        const d = msg.data || {};
+        for (const p in d) tree = rootSet(tree, (msg.path && msg.path !== "/" ? msg.path : "") + p, d[p]);
+        if (tree.state) applySnapshot(tree.state);
+        updatePeers(tree.peers || {});
+      }catch(e){}
+    });
+    sync.es.onerror = function(){ /* 자동 재연결 */ };
+  }catch(e){}
+
+  pushNow();
+  beat();
+  if (sync.peerTimer) clearInterval(sync.peerTimer);
+  sync.peerTimer = setInterval(beat, 25000);
+
+  updateDock();
+  updateDbModal();
+  logActivity("실시간 DB에 연결됐어요 · " + url.replace(/^https:\/\//, ""));
+}
+
+function beat(){
+  if (sync.mode !== "live" || !sync.dbUrl) return;
+  try{
+    fetch(sync.dbUrl + "/mine/peers/" + sync.clientId + ".json", {
+      method: "PUT",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({at: Date.now()})
+    });
+  }catch(e){}
+}
+
+function updatePeers(peers){
+  sync.peers = peers || {};
+  updateDock();
+}
+
+function disconnectDb(silent){
+  if (sync.es){ try{ sync.es.close(); }catch(e){} sync.es = null; }
+  if (sync.peerTimer){ clearInterval(sync.peerTimer); sync.peerTimer = null; }
+  if (sync.mode === "live" && !silent){
+    const url = sync.dbUrl;
+    try{
+      fetch(url + "/mine/peers/" + sync.clientId + ".json", {method: "DELETE"});
+    }catch(e){}
+    logActivity("실시간 DB 연결을 해제했어요");
+  }
+  sync.mode = "local";
+  sync.dbUrl = "";
+  try{ localStorage.removeItem("ai-mining-camp.db"); }catch(e){}
+  updateDock();
+  updateDbModal();
+}
+
+function peerCount(){
+  const now = Date.now();
+  let n = 0;
+  for (const k in sync.peers){
+    const at = sync.peers[k] && sync.peers[k].at;
+    if (at && now - at < 90000) n++;
+  }
+  return Math.max(n, 1);
+}
+
+function shareLink(){
+  if (sync.mode !== "live" || !sync.dbUrl) return "";
+  return location.origin + location.pathname + location.search + "#db=" + encodeURIComponent(sync.dbUrl);
+}
+
+function updateDock(){
+  const dock = document.getElementById("dock");
+  const title = document.getElementById("dock-title");
+  const sub = document.getElementById("dock-sub");
+  const badge = document.getElementById("dock-badge");
+  const chipMode = document.getElementById("chip-mode");
+  const chipShare = document.getElementById("chip-share");
+  if (!dock) return;
+
+  if (sync.mode === "live"){
+    const host = sync.dbUrl.replace(/^https:\/\//, "");
+    dock.dataset.mode = "live";
+    title.textContent = "실시간 연결됨";
+    const p = peerCount();
+    sub.textContent = host + " · " + (sync.lastPush ? hhmm() + " 동기화" : "동기화 중");
+    badge.textContent = p + "명";
+    badge.classList.remove("hidden");
+    chipMode.textContent = "⚡ 실시간 모드 · 여러 AI가 같은 광산";
+    chipShare.classList.remove("hidden");
+  } else {
+    dock.dataset.mode = "local";
+    title.textContent = "로컬 모드";
+    sub.textContent = "이 브라우저에만 저장 중 · 실시간 DB 미연결";
+    badge.classList.add("hidden");
+    chipMode.textContent = "로컬 모드 · 이 브라우저에만 저장";
+    chipShare.classList.add("hidden");
+  }
+}
+
+function updateDbModal(){
+  const status = document.getElementById("db-status");
+  const led = document.getElementById("db-led");
+  const urlInput = document.getElementById("db-url");
+  const share = document.getElementById("db-share");
+  const shareUrl = document.getElementById("share-url");
+  if (!status) return;
+  if (sync.mode === "live"){
+    status.textContent = "연결됨 · " + sync.dbUrl.replace(/^https:\/\//, "");
+    led.classList.add("live");
+    urlInput.value = sync.dbUrl;
+    share.classList.remove("hidden");
+    shareUrl.value = shareLink();
+  } else {
+    status.textContent = "로컬 모드 · 연결 안 됨";
+    led.classList.remove("live");
+    share.classList.add("hidden");
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   10. 이벤트 연결
+   ══════════════════════════════════════════════════════════ */
+function bindUI(){
+  document.getElementById("btn-add").addEventListener("click", openAdd);
+  document.getElementById("btn-add2").addEventListener("click", openAdd);
+
+  $$("#add-team button").forEach(function(b){
+    b.addEventListener("click", function(){
+      addDraft.team = b.dataset.team;
+      $$("#add-team button").forEach(function(x){ x.classList.toggle("on", x === b); });
+    });
+  });
+  $$("#add-char button").forEach(function(b){
+    b.addEventListener("click", function(){
+      addDraft.character = b.dataset.char;
+      $$("#add-char button").forEach(function(x){ x.classList.toggle("on", x === b); });
+    });
+  });
+  document.getElementById("add-submit").addEventListener("click", submitAdd);
+
+  document.getElementById("d-send").addEventListener("click", function(){
+    const w = current(); if (!w) return;
+    const inp = document.getElementById("d-msg");
+    const text = (inp.value || "").trim();
+    if (!text) return;
+    say(w, text, false);
+    logActivity(w.name + ": " + text);
+    inp.value = "";
+  });
+  document.getElementById("d-msg").addEventListener("keydown", function(e){
+    if (e.key === "Enter") document.getElementById("d-send").click();
+  });
+  $$("#d-zones button").forEach(function(b){
+    b.addEventListener("click", function(){
+      const w = current(); if (!w) return;
+      moveWorker(w, b.dataset.move);
+    });
+  });
+  document.getElementById("d-del").addEventListener("click", function(){
+    if (selectedId) removeWorker(selectedId);
+  });
+  document.getElementById("d-close").addEventListener("click", function(){
+    selectedId = null;
+    renderWorkerList(); renderDetail();
+    state.workers.forEach(function(w){ if (w._el) w._el.classList.remove("sel"); });
+  });
+
+  const ar = document.getElementById("btn-autorest");
+  ar.addEventListener("click", function(){
+    state.autoRest = !state.autoRest;
+    ar.classList.toggle("on", state.autoRest);
+    ar.textContent = "자동 휴식 " + (state.autoRest ? "ON" : "OFF");
+    saveLocal();
+  });
+  ar.classList.toggle("on", state.autoRest);
+
+  /* 모달 닫기 */
+  $$("[data-close]").forEach(function(b){
+    b.addEventListener("click", function(){
+      document.getElementById(b.dataset.close).classList.add("hidden");
+    });
+  });
+  $$(".modal").forEach(function(m){
+    m.addEventListener("click", function(e){ if (e.target === m) m.classList.add("hidden"); });
+  });
+
+  /* DB 모달 */
+  const openDb = function(){
+    document.getElementById("modal-db").classList.remove("hidden");
+    updateDbModal();
+    setTimeout(function(){ document.getElementById("db-url").focus(); }, 60);
+  };
+  document.getElementById("btn-db").addEventListener("click", openDb);
+  document.getElementById("dock").addEventListener("click", openDb);
+  document.getElementById("dock").addEventListener("keydown", function(e){
+    if (e.key === "Enter" || e.key === " ") openDb();
+  });
+
+  document.getElementById("db-connect").addEventListener("click", function(){
+    const err = document.getElementById("db-err");
+    err.textContent = "";
+    try{
+      connectDb(document.getElementById("db-url").value);
+    }catch(e){
+      err.textContent = e.message;
+    }
+  });
+  document.getElementById("db-disconnect").addEventListener("click", function(){
+    disconnectDb(false);
+  });
+  document.getElementById("share-copy").addEventListener("click", function(){
+    copyText(shareLink(), document.getElementById("share-copy"));
+  });
+  document.getElementById("chip-share").addEventListener("click", function(){
+    copyText(shareLink(), document.getElementById("chip-share"));
+  });
+
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape"){
+      $$(".modal").forEach(function(m){ m.classList.add("hidden"); });
+    }
+  });
+  window.addEventListener("beforeunload", function(){
+    if (sync.mode === "live" && sync.dbUrl){
+      try{
+        navigator.sendBeacon(sync.dbUrl + "/mine/peers/" + sync.clientId + ".json", "");
+      }catch(e){}
+    }
+  });
+}
+
+function copyText(text, btn){
+  if (!text) return;
+  const done = function(){
+    if (!btn) return;
+    const old = btn.textContent;
+    btn.textContent = "복사됨 ✓";
+    setTimeout(function(){ btn.textContent = old; }, 1600);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(function(){ fallbackCopy(text, done); });
+  } else fallbackCopy(text, done);
+}
+
+function fallbackCopy(text, done){
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try{ document.execCommand("copy"); done(); }catch(e){}
+  document.body.removeChild(ta);
+}
+
+/* ══════════════════════════════════════════════════════════
+   11. 부팅
+   ══════════════════════════════════════════════════════════ */
+function buildScenes(){
+  const scenes = {mine: mineScene(), trolley: trolleyScene(), rest: restScene()};
+  ZONES.forEach(function(z){
+    const body = $('[data-body="' + z + '"]');
+    if (body) body.innerHTML = scenes[z];
+  });
+}
+
+function startMine(){
+  if (started) return;
+  started = true;
+
+  state = loadLocal();
+  buildScenes();
+  bindUI();
+  buildQuick();
+
+  state.workers.forEach(function(w){
+    w.energy = typeof w.energy === "number" ? w.energy : 80;
+    mountWorker(w);
+  });
+  renderWorkerList();
+  paintResources();
+  updateDock();
+  updateDbModal();
+
+  /* #db= 링크로 들어온 경우 자동 연결 */
+  let hashUrl = "";
+  if (location.hash.indexOf("#db=") === 0){
+    try{ hashUrl = decodeURIComponent(location.hash.slice(4)); }catch(e){}
+  }
+  if (!hashUrl){
+    try{ hashUrl = localStorage.getItem("ai-mining-camp.db") || ""; }catch(e){}
+  }
+  if (hashUrl){
+    try{
+      connectDb(hashUrl);
+      if (location.hash.indexOf("#db=") === 0){
+        logActivity("공유 링크로 광산에 접속했어요");
+      }
+    }catch(e){
+      logActivity("저장된 DB 주소로 연결하지 못했어요: " + e.message);
+    }
+  }
+
+  logActivity("광산 입장 완료 — " + ZONE_NAME.mine + "에서 곡괭이가 반짝입니다");
+  lastT = 0;
+  requestAnimationFrame(loop);
+  setInterval(function(){ paintEnergy(); renderWorkerList(); }, 1200);
+}
+
+/* 게이트 상태 확인 */
+if (isAuthed()){
+  unlock();
+} else {
+  gateSetStep(1);
+  setTimeout(function(){ gate.input.focus(); }, 200);
+}
+
+/* 디버그용 노출 없음 */
+})();
+</script>
+</body>
+</html>
