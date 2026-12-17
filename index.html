@@ -900,12 +900,14 @@ function saveLocal(){
 function mineScene(){
   const vein = function(x, y, s, c1, c2, c3){
     return '<g class="vein" transform="translate(' + x + ',' + y + ') scale(' + s + ')">'
-      + '<polygon points="-16,-14 -2,-19 14,-11 9,4 -8,6" fill="' + c1 + '" stroke="' + c2 + '" stroke-width="1.4"/>'
-      + '<polygon points="-2,-19 14,-11 8,-2 -4,-4" fill="' + c3 + '" opacity=".85"/>'
-      + '<polygon points="-8,6 9,4 12,14 -6,15" fill="' + c2 + '" opacity=".65"/>'
-      + '<circle class="sparkle" cx="4" cy="-10" r="2.4" fill="#fff"/>'
-      + '<circle class="sparkle" cx="-9" cy="2" r="1.7" fill="#fff"/>'
-      + '<circle class="sparkle" cx="10" cy="9" r="1.5" fill="' + c3 + '"/>'
+      + '<ellipse cx="0" cy="1" rx="31" ry="27" fill="#372a52"/>'
+      + '<ellipse cx="-7" cy="-5" rx="21" ry="17" fill="#463561" opacity=".75"/>'
+      + '<polygon points="-18,-15 -3,-21 16,-12 10,5 -9,7" fill="' + c1 + '" stroke="' + c2 + '" stroke-width="1.4"/>'
+      + '<polygon points="-3,-21 16,-12 9,-2 -5,-5" fill="' + c3 + '" opacity=".85"/>'
+      + '<polygon points="-9,7 10,5 13,16 -7,17" fill="' + c2 + '" opacity=".7"/>'
+      + '<circle class="sparkle" cx="5" cy="-11" r="2.6" fill="#fff"/>'
+      + '<circle class="sparkle" cx="-10" cy="2" r="1.8" fill="#fff"/>'
+      + '<circle class="sparkle" cx="11" cy="9" r="1.6" fill="' + c3 + '"/>'
       + '</g>';
   };
   return '<svg class="scene" viewBox="0 0 400 360" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'
@@ -928,8 +930,22 @@ function mineScene(){
     + '<rect x="342" y="44" width="17" height="256" rx="4" fill="url(#M-wood)"/>'
     + '<rect x="30" y="34" width="342" height="18" rx="6" fill="url(#M-wood)"/>'
     + '<rect x="30" y="52" width="342" height="5" rx="2.5" fill="#3a2412" opacity=".55"/>'
+    /* 사다리 + 랜턴 */
+    + '<g transform="translate(74,0)" opacity=".95">'
+    +   '<rect x="-2" y="148" width="4" height="152" fill="#7a5330"/>'
+    +   '<rect x="17" y="148" width="4" height="152" fill="#7a5330"/>'
+    +   '<rect x="-2" y="166" width="23" height="3.5" fill="#6b4526"/>'
+    +   '<rect x="-2" y="190" width="23" height="3.5" fill="#6b4526"/>'
+    +   '<rect x="-2" y="214" width="23" height="3.5" fill="#6b4526"/>'
+    +   '<rect x="-2" y="238" width="23" height="3.5" fill="#6b4526"/>'
+    +   '<rect x="-2" y="262" width="23" height="3.5" fill="#6b4526"/>'
+    + '</g>'
+    + '<circle cx="210" cy="86" r="40" fill="url(#M-lamp)" opacity=".9"/>'
+    + '<rect x="209" y="52" width="2" height="16" fill="#3a2412"/>'
+    + '<rect x="200" y="68" width="20" height="17" rx="3" fill="#ffd27a" opacity=".92" stroke="#b98a37" stroke-width="1.2"/>'
+    + '<rect x="205" y="64" width="10" height="5" rx="2" fill="#b98a37"/>'
     /* 광맥 */
-    + vein(104, 166, 1.2, "#ffcf4d", "#c9961f", "#fff3b8")
+    + vein(126, 162, 1.2, "#ffcf4d", "#c9961f", "#fff3b8")
     + vein(214, 116, 1.05, "#8fe9ff", "#3fa9c9", "#e9fcff")
     + vein(322, 182, 1.0, "#5ff0b4", "#1f9c6b", "#d4ffe9")
     + vein(166, 236, 0.62, "#ffcf4d", "#c9961f", "#fff3b8")
@@ -939,6 +955,10 @@ function mineScene(){
     + '<ellipse cx="250" cy="338" rx="22" ry="6" fill="#1e1430"/>'
     + '<ellipse cx="350" cy="322" rx="12" ry="4" fill="#241838"/>'
     + '<ellipse cx="150" cy="318" rx="9" ry="3" fill="#241838"/>'
+    + '<g transform="translate(352,296)">'
+    +   '<polygon points="-16,4 -8,-4 2,0 8,6 -6,8" fill="#ffcf4d" stroke="#c9961f" stroke-width="1.2"/>'
+    +   '<polygon points="4,2 12,-2 16,5" fill="#5ff0b4" stroke="#1f9c6b" stroke-width="1.2"/>'
+    + '</g>'
     + '</svg>';
 }
 
@@ -972,14 +992,20 @@ function trolleyScene(){
     + '<rect x="0" y="300" width="400" height="3" fill="#8b8fa8" opacity=".85"/>'
     + '<rect x="0" y="309" width="400" height="3" fill="#7a7e96" opacity=".7"/>'
     + '<g id="trolley" transform="translate(120,300)">'
-    +   '<g id="trolley-ore"></g>'
-    +   '<path d="M-42,-52 L42,-52 L34,-8 L-34,-8 Z" fill="#6d5b8c" stroke="#3f3559" stroke-width="2"/>'
-    +   '<path d="M-42,-52 L42,-52 L38,-38 L-38,-38 Z" fill="#8874ac"/>'
-    +   '<rect x="-44" y="-56" width="88" height="7" rx="3" fill="#4a3f66"/>'
-    +   '<circle cx="-22" cy="-4" r="11" fill="#3a3350" stroke="#8b8fa8" stroke-width="2.5"/>'
-    +   '<circle cx="22" cy="-4" r="11" fill="#3a3350" stroke="#8b8fa8" stroke-width="2.5"/>'
-    +   '<g id="wheel-a"><line x1="-22" y1="-12" x2="-22" y2="4" stroke="#c3c7de" stroke-width="2"/><line x1="-30" y1="-4" x2="-14" y2="-4" stroke="#c3c7de" stroke-width="2"/></g>'
-    +   '<g id="wheel-b"><line x1="22" y1="-12" x2="22" y2="4" stroke="#c3c7de" stroke-width="2"/><line x1="14" y1="-4" x2="30" y2="-4" stroke="#c3c7de" stroke-width="2"/></g>'
+    +   '<g id="trolley-ore">'
+    +     '<ellipse cx="-17" cy="-56" rx="13" ry="9" fill="#ffcf4d" stroke="#c9961f" stroke-width="1.5"/>'
+    +     '<ellipse cx="1" cy="-60" rx="14" ry="10" fill="#8fe9ff" stroke="#3fa9c9" stroke-width="1.5"/>'
+    +     '<ellipse cx="18" cy="-55" rx="11" ry="8" fill="#5ff0b4" stroke="#1f9c6b" stroke-width="1.5"/>'
+    +     '<ellipse cx="-4" cy="-60" rx="6" ry="4" fill="#fff" opacity=".35"/>'
+    +   '</g>'
+    +   '<path d="M-44,-54 L44,-54 L35,-16 L-35,-16 Z" fill="#6d5b8c" stroke="#43385f" stroke-width="2"/>'
+    +   '<path d="M-44,-54 L44,-54 L41,-44 L-41,-44 Z" fill="#8d79b3"/>'
+    +   '<path d="M-26,-44 L-22,-16" stroke="#57487a" stroke-width="2"/><path d="M0,-44 L0,-16" stroke="#57487a" stroke-width="2"/><path d="M26,-44 L22,-16" stroke="#57487a" stroke-width="2"/>'
+    +   '<rect x="-46" y="-58" width="92" height="7" rx="3.5" fill="#4a3f66"/>'
+    +   '<circle cx="-24" cy="-9" r="9" fill="#3a3350" stroke="#a3a8c2" stroke-width="2.4"/>'
+    +   '<circle cx="24" cy="-9" r="9" fill="#3a3350" stroke="#a3a8c2" stroke-width="2.4"/>'
+    +   '<g id="wheel-a"><line x1="-24" y1="-16" x2="-24" y2="-2" stroke="#c3c7de" stroke-width="2"/><line x1="-31" y1="-9" x2="-17" y2="-9" stroke="#c3c7de" stroke-width="2"/></g>'
+    +   '<g id="wheel-b"><line x1="24" y1="-16" x2="24" y2="-2" stroke="#c3c7de" stroke-width="2"/><line x1="17" y1="-9" x2="31" y2="-9" stroke="#c3c7de" stroke-width="2"/></g>'
     + '</g>'
     + '</svg>';
 }
