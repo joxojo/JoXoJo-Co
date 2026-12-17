@@ -126,6 +126,12 @@ body.locked #app{opacity:0;pointer-events:none;filter:blur(6px)}
   pointer-events:none;
 }
 .zone[data-zone="rest"] .zone-tag{color:#ffe6cf}
+.zone-empty{
+  position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);z-index:3;
+  text-align:center;font-size:11px;font-weight:700;color:rgba(255,255,255,.42);
+  line-height:1.7;pointer-events:none;text-shadow:0 2px 8px rgba(0,0,0,.7);
+}
+.zone-empty span{font-weight:500;font-size:10px;color:rgba(255,255,255,.26)}
 .bubbles{position:absolute;inset:0;pointer-events:none;z-index:3}
 .bubble{
   position:absolute;transform:translate(-50%,-100%);max-width:190px;padding:7px 10px;
@@ -402,16 +408,19 @@ body.locked #app{opacity:0;pointer-events:none;filter:blur(6px)}
   <main class="map" id="map">
     <section class="zone" data-zone="mine">
       <div class="zone-tag">① 채굴실</div>
+      <div class="zone-empty" data-empty="mine">이 구역에 근로자가 없어요<br><span>캐릭터를 눌러 이동시키세요</span></div>
       <div class="zone-body" data-body="mine"></div>
       <div class="bubbles" data-bubbles="mine"></div>
     </section>
     <section class="zone" data-zone="trolley">
       <div class="zone-tag">② 광산 트롤리 운반로</div>
+      <div class="zone-empty" data-empty="trolley">이 구역에 근로자가 없어요<br><span>캐릭터를 눌러 이동시키세요</span></div>
       <div class="zone-body" data-body="trolley"></div>
       <div class="bubbles" data-bubbles="trolley"></div>
     </section>
     <section class="zone" data-zone="rest">
       <div class="zone-tag">③ AI 근로자 휴게실</div>
+      <div class="zone-empty" data-empty="rest">이 구역에 근로자가 없어요<br><span>캐릭터를 눌러 이동시키세요</span></div>
       <div class="zone-body" data-body="rest"></div>
       <div class="bubbles" data-bubbles="rest"></div>
     </section>
@@ -573,11 +582,10 @@ const LS_AUTH  = "ai-mining-camp.auth.v2";
 const GATE = {
   /* 초대 코드 해시 (인증된 사람에게만 공유) */
   invite: [
-    "f5693aa99345b4fadcb568310fe0aeaddec6c824a75b771c35166885947e27bf",
-    "5cc47ae10c32336202f71aa0e63270a702c3abe5e95df2ab944b87c088799afe"
+    "388b7640390dca97fab87317567d42aa6a5d4161b389e9d26bf5fed0b07d764b"
   ],
   /* 2차 보안 PIN 해시 */
-  pin: "cb69775effd93fc34ef38dfbfcdc4c593b1a3d8e7ab70c0f05d627dbc5cbd298"
+  pin: "e1a34e2c586d69650d09f21e71d8389eb9220ab59bee9a8fc299f9003e1db273"
 };
 
 function toBytes(str){
@@ -913,8 +921,9 @@ function saveLocal(){
 function mineScene(){
   const vein = function(x, y, s, c1, c2, c3){
     return '<g class="vein" transform="translate(' + x + ',' + y + ') scale(' + s + ')">'
-      + '<ellipse cx="0" cy="1" rx="31" ry="27" fill="#372a52"/>'
-      + '<ellipse cx="-7" cy="-5" rx="21" ry="17" fill="#463561" opacity=".75"/>'
+      + '<path d="M-31,-4 L-24,-17 L-10,-24 L8,-22 L22,-12 L27,2 L17,14 L-1,17 L-17,13 Z" fill="#2e2246"/>'
+      + '<path d="M-21,-11 L-8,-18 L7,-16 L17,-7 L12,3 L-2,7 L-14,4 Z" fill="#3d2e5c" opacity=".95"/>'
+      + '<circle r="30" fill="' + c1 + '" opacity=".11"/>'
       + '<polygon points="-18,-15 -3,-21 16,-12 10,5 -9,7" fill="' + c1 + '" stroke="' + c2 + '" stroke-width="1.4"/>'
       + '<polygon points="-3,-21 16,-12 9,-2 -5,-5" fill="' + c3 + '" opacity=".85"/>'
       + '<polygon points="-9,7 10,5 13,16 -7,17" fill="' + c2 + '" opacity=".7"/>'
@@ -1397,6 +1406,15 @@ function paintResources(){
   });
 }
 
+function updateEmptyHints(){
+  ZONES.forEach(function(z){
+    const hint = document.querySelector('.zone-empty[data-empty="' + z + '"]');
+    if (!hint) return;
+    const has = state.workers.some(function(w){ return w.zone === z; });
+    hint.style.display = has ? "none" : "";
+  });
+}
+
 function renderWorkerList(){
   const ul = document.getElementById("worker-list");
   if (!ul) return;
@@ -1417,6 +1435,7 @@ function renderWorkerList(){
   const c = document.getElementById("worker-count");
   if (c) c.textContent = state.workers.length;
   paintResources();
+  updateEmptyHints();
 }
 
 function escapeHtml(s){
