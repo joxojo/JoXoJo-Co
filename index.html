@@ -1405,6 +1405,7 @@ function renderWorkerList(){
     const t = TEAMS[w.team] || TEAMS.other;
     const li = document.createElement("li");
     li.className = "wrow" + (w.id === selectedId ? " sel" : "");
+    li.dataset.id = w.id;
     li.innerHTML = '<span class="avatar" style="background:' + shade(t.color, -0.55) + ';color:' + t.color + '">'
       + (w.character === "sweet" ? "🍠" : "🥔") + '</span>'
       + '<span class="nm">' + escapeHtml(w.name) + '</span>'
@@ -1421,6 +1422,18 @@ function renderWorkerList(){
 function escapeHtml(s){
   return String(s).replace(/[&<>"']/g, function(c){
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+
+function paintListEnergy(){
+  const rows = $$("#worker-list .wrow");
+  rows.forEach(function(row){
+    const w = state.workers.find(function(x){ return x.id === row.dataset.id; });
+    if (!w) return;
+    const bar = row.querySelector(".ebar i");
+    if (bar) bar.style.width = clamp(w.energy, 0, 100) + "%";
+    const zn = row.querySelector(".zn");
+    if (zn && zn.textContent !== ZONE_SHORT[w.zone]) zn.textContent = ZONE_SHORT[w.zone];
   });
 }
 
@@ -2017,7 +2030,7 @@ function startMine(){
   logActivity("광산 입장 완료 — " + ZONE_NAME.mine + "에서 곡괭이가 반짝입니다");
   lastT = 0;
   requestAnimationFrame(loop);
-  setInterval(function(){ paintEnergy(); renderWorkerList(); }, 1200);
+  setInterval(function(){ paintEnergy(); paintListEnergy(); }, 1200);
 }
 
 /* 게이트 상태 확인 */
