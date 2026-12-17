@@ -1982,6 +1982,7 @@ const chat = {
   autoReply: true,
   remoteSig: null,
   remoteIds: {},
+  pendingIds: {},
   pendingReplies: []
 };
 
@@ -2137,6 +2138,7 @@ function pushChatMessage(msg){
   }
   saveChatLocal();
   renderChat(true);
+  if (sync.mode === "live") chat.pendingIds[msg.id] = Date.now();
   putRemoteChat(msg);
 }
 
@@ -2149,10 +2151,15 @@ function applyRemoteChat(remote){
     m.id = String(k);
     if (ids[m.id]) return;
     list.push(m); ids[m.id] = true;
+    delete chat.pendingIds[m.id];
   });
-  /* 아직 서버에 반영되지 않은 이번 세션 메시지 유지 */
+  /* 아직 서버에 반영(에코)되지 않은 이번 세션 메시지만 유지 */
+  const now = Date.now();
+  Object.keys(chat.pendingIds).forEach(function(id){
+    if (now - chat.pendingIds[id] > 20000) delete chat.pendingIds[id];
+  });
   chat.messages.forEach(function(m){
-    if (m && m.by === sync.clientId && !ids[m.id]){ list.push(m); ids[m.id] = true; }
+    if (m && chat.pendingIds[m.id] && !ids[m.id]){ list.push(m); ids[m.id] = true; }
   });
   list.sort(chatSort);
   let overflow = [];
@@ -2355,7 +2362,12 @@ function sendChat(rawText){
 
 function doClearChat(){
   chat.pendingReplies = [];
-  if (sync.mode === "live") deleteRemoteChat(Object.keys(chat.remoteIds || {}));
+  if (sync.mode === "live"){
+    const rids = Object.keys(chat.remoteIds || {});
+    Object.keys(chat.pendingIds || {}).forEach(function(id){ rids.push(id); });
+    deleteRemoteChat(rids);
+  }
+  chat.pendingIds = {};
   chat.messages = [];
   chat.remoteIds = {};
   chat.remoteSig = sync.mode === "live" ? "" : null;
@@ -2529,7 +2541,7 @@ function bindUI(){
         chatClear.dataset.armed = "1";
         chatClear.textContent = "정말 지울까요?";
         chatClear.classList.add("btn-danger");
-        armTimer = setTimeout(disarm, 3200);
+        armTimer = setTimeout(disarm, 5000);
       }
     });
   }
