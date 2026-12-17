@@ -1828,6 +1828,8 @@ function applySnapshot(snap){
   const next = [];
   rawWorkers.slice(0, 24).forEach(function(sw, i){
     if (!sw || typeof sw !== "object") return;
+    /* 업무(task·status) 필드가 없는 구버전 클라이언트의 스냅샷은 업무 상태를 건드리지 않게 */
+    const legacy = sw.status === undefined && sw.task === undefined;
     const zone = ZONES.indexOf(sw.zone) >= 0 ? sw.zone : (ZONE_BY_STATUS[sw.status] || null);
     let ex = (sw.id && keep[sw.id]) ? keep[sw.id] : null;
     /* id 없이 일부 필드만 패치된 항목(외부 AI PATCH)은 같은 자리의 워커로 병합 */
@@ -1837,15 +1839,17 @@ function applySnapshot(snap){
       if (sw.team && TEAMS[sw.team]) ex.team = sw.team;
       if (sw.character) ex.character = sw.character;
       if (sw.helmet) ex.helmet = sw.helmet;
-      if (zone && ex.zone !== zone){
-        ex.zone = zone;
-        ex.status = ZONE_STATUS[zone];
-        unmountWorker(ex); mountWorker(ex);
+      if (!legacy){
+        if (zone && ex.zone !== zone){
+          ex.zone = zone;
+          ex.status = ZONE_STATUS[zone];
+          unmountWorker(ex); mountWorker(ex);
+        }
+        if (typeof sw.task === "string" && sw.task.trim()) ex.task = sw.task.trim();
+        else ex.task = taskForZone(ex.zone, ex.task);
+        if (typeof sw.message === "string") ex.message = sw.message;
+        if (typeof sw.messageAt === "number") ex.messageAt = sw.messageAt;
       }
-      if (typeof sw.task === "string" && sw.task.trim()) ex.task = sw.task.trim();
-      else ex.task = taskForZone(ex.zone, ex.task);
-      if (typeof sw.message === "string") ex.message = sw.message;
-      if (typeof sw.messageAt === "number") ex.messageAt = sw.messageAt;
       next.push(ex);
       return;
     }
