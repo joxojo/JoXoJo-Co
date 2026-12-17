@@ -2036,6 +2036,9 @@ function startMine(){
   if (!hashUrl){
     try{ hashUrl = localStorage.getItem("ai-mining-camp.db") || ""; }catch(e){}
   }
+  if (!hashUrl){
+    hashUrl = "https://ai-mining-camp-default-rtdb.firebaseio.com";
+  }
   if (hashUrl){
     try{
       connectDb(hashUrl);
