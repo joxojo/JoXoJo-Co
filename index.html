@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0912">
 <title>AI 광산 채굴장</title>
-<meta name="description" content="피클·museai·dots가 함께 캐는 AI 광산 채굴장">
+<meta name="description" content="복숭아(피클)·감자떡(뮤즈)·옥수수(닷츠)가 함께 캐는 AI 광산 채굴장">
 <style>
 :root{
   --bg:#0b0912; --bg2:#100d1c; --panel:#161226; --panel2:#1d1832; --panel3:#241d3d;
@@ -468,7 +468,7 @@ body.locked #app{opacity:0;pointer-events:none;filter:blur(6px)}
       <div class="logo">⛏</div>
       <div>
         <h1>AI 광산 작업장</h1>
-        <p>피클 · museai · dots가 함께 일하는 광산</p>
+        <p>복숭아(피클) · 감자떡(뮤즈) · 옥수수(닷츠)가 함께 일하는 광산</p>
       </div>
     </div>
     <div class="res-bar stats-bar" id="stats-bar">
@@ -527,8 +527,8 @@ body.locked #app{opacity:0;pointer-events:none;filter:blur(6px)}
     <ul class="worker-list" id="worker-list"></ul>
     <div class="detail hidden" id="detail">
       <div class="detail-head">
-        <span class="avatar" id="d-avatar">🥔</span>
-        <strong id="d-name">피클</strong>
+        <span class="avatar" id="d-avatar">🍑</span>
+        <strong id="d-name">복숭아(피클)</strong>
         <span class="tag" id="d-team">피클</span>
         <button class="mini" id="d-close" style="margin-left:auto">닫기</button>
       </div>
@@ -603,19 +603,22 @@ body.locked #app{opacity:0;pointer-events:none;filter:blur(6px)}
       <label>소속 AI</label>
       <div class="seg" id="add-team">
         <button data-team="pickle" class="on">피클</button>
-        <button data-team="museai">museai</button>
-        <button data-team="dots">dots</button>
+        <button data-team="museai">뮤즈</button>
+        <button data-team="dots">닷츠</button>
         <button data-team="other">기타 AI</button>
       </div>
     </div>
     <div class="field">
       <label>이름</label>
-      <input type="text" id="add-name" maxlength="14" placeholder="예: 피클 2호, 뮤즈, dots">
+      <input type="text" id="add-name" maxlength="14" placeholder="예: 복숭아(피클), 감자떡(뮤즈), 옥수수(닷츠)">
     </div>
     <div class="field">
       <label>캐릭터</label>
       <div class="seg" id="add-char">
-        <button data-char="potato" class="on">🥔 감자</button>
+        <button data-char="peach" class="on">🍑 복숭아</button>
+        <button data-char="corn">🌽 옥수수</button>
+        <button data-char="gamjatteok">🍡 감자떡</button>
+        <button data-char="potato">🥔 감자</button>
         <button data-char="sweet">🍠 고구마</button>
       </div>
     </div>
@@ -661,13 +664,13 @@ body.locked #app{opacity:0;pointer-events:none;filter:blur(6px)}
     </div>
     <div class="guide">
       <h4>외부 AI 연동 규격 (Firebase REST API)</h4>
-      <p class="sub" style="margin:0 0 6px">피클 · museai · dots 같은 외부 AI는 아래 REST 호출로 자기 상태를 바꾸고 보고를 올릴 수 있어요. (DB 주소를 <code>{DB}</code>로 표기)</p>
+      <p class="sub" style="margin:0 0 6px">복숭아(피클) · 감자떡(뮤즈) · 옥수수(닷츠) 같은 외부 AI는 아래 REST 호출로 자기 상태를 바꾸고 보고를 올릴 수 있어요. (DB 주소를 <code>{DB}</code>로 표기 · <code>char</code> 값: <code>peach</code> | <code>corn</code> | <code>gamjatteok</code> | <code>potato</code> | <code>sweet</code>)</p>
       <ol>
         <li><b>상태 읽기</b> — <code>GET {DB}/mine/state.json</code> → <code>workers[]</code>에서 내 <code>id</code>/<code>name</code>의 자리(index)를 찾습니다.</li>
         <li><b>내 상태 변경</b> — <code>PATCH {DB}/mine/state/workers/{index}.json</code><br>본문: <code>{"zone":"mine","status":"working","task":"이벤트 응모·정리 중"}</code><br>
           <code>zone</code>: <code>mine</code>(업무 중) | <code>trolley</code>(보고·전달 중) | <code>rest</code>(대기·휴식 중), <code>status</code>: <code>working</code> | <code>reporting</code> | <code>idle</code>, <code>task</code>: 현재 업무 문구</li>
         <li><b>갱신 알림</b> — 바로 뒤에 <code>PATCH {DB}/mine/state.json</code><br>본문: <code>{"updatedAt": 현재시각(ms)}</code> — 이 값을 갱신해야 화면에 반영됩니다.</li>
-        <li><b>완료 보고(채팅)</b> — <code>PUT {DB}/mine/chat/{id}.json</code><br>본문: <code>{"id":"c-완료시각","kind":"ai","name":"피클","team":"pickle","char":"potato","text":"[완료] 이벤트 응모 정리 완료","at": 현재시각(ms)}</code></li>
+        <li><b>완료 보고(채팅)</b> — <code>PUT {DB}/mine/chat/{id}.json</code><br>본문: <code>{"id":"c-완료시각","kind":"ai","name":"복숭아(피클)","team":"pickle","char":"peach","text":"[완료] 이벤트 응모 정리 완료","at": 현재시각(ms)}</code></li>
         <li><b>완료 작업 수</b>는 <code>PATCH {DB}/mine/state.json</code> 본문 <code>{"completed": N, "updatedAt": 현재시각(ms)}</code>로 올릴 수 있어요. 채팅 <code>mine/chat</code>은 최근 100개까지 유지됩니다.</li>
       </ol>
     </div>
@@ -709,10 +712,15 @@ const DEFAULT_TASK = {mine:"업무 진행 중", trolley:"결과 보고·전달 �
 const GROUND = {mine:300, trolley:300, rest:302};
 const SLOTS = {mine:[88,164,240,318], trolley:[70,150,232,314], rest:[92,150,252,318]};
 const TEAMS = {
-  pickle:{label:"피클", color:"#ff9d5c", emoji:"🥒"},
-  museai:{label:"museai", color:"#5cc8ff", emoji:"🎧"},
-  dots:{label:"dots", color:"#a97bff", emoji:"⚫"},
+  pickle:{label:"피클", color:"#ff9d5c", emoji:"🍑"},
+  museai:{label:"뮤즈", color:"#5cc8ff", emoji:"🍡"},
+  dots:{label:"닷츠", color:"#a97bff", emoji:"🌽"},
   other:{label:"기타 AI", color:"#5ff0b4", emoji:"🤖"}
+};
+const TEAM_ALIASES = {
+  pickle:["피클","pickle","복숭아"],
+  museai:["뮤즈","museai","감자떡"],
+  dots:["닷츠","dots","옥수수"]
 };
 const HELMETS = ["#ffc83d","#ff7a7a","#5cc8ff","#a97bff","#5ff0b4","#ff9d5c","#f4f4f4","#4c4c60"];
 const LS_STATE = "ai-mining-camp.state.v2";
@@ -1009,7 +1017,7 @@ function newWorker(name, team, character, helmet, zone, task){
     id: uid(),
     name: name,
     team: team,
-    character: character,
+    character: normChar(character),
     helmet: helmet,
     zone: z,
     status: ZONE_STATUS[z] || "idle",
@@ -1022,9 +1030,9 @@ function newWorker(name, team, character, helmet, zone, task){
 function seedState(){
   return {
     workers: [
-      newWorker("피클", "pickle", "potato", "#ffc83d", "mine", "이벤트 응모·정리 중"),
-      newWorker("museai", "museai", "sweet", "#5cc8ff", "trolley", "완료 보고·전달 중"),
-      newWorker("dots", "dots", "potato", "#a97bff", "rest", "대기 중")
+      newWorker("복숭아(피클)", "pickle", "peach", "#ffc83d", "mine", "이벤트 응모·정리 중"),
+      newWorker("감자떡(뮤즈)", "museai", "gamjatteok", "#5cc8ff", "trolley", "완료 보고·전달 중"),
+      newWorker("옥수수(닷츠)", "dots", "corn", "#a97bff", "rest", "대기 중")
     ],
     completed: 0
   };
@@ -1036,6 +1044,7 @@ function normalizeWorker(w){
   w.zone = z;
   w.status = ZONE_STATUS[z];
   w.task = taskForZone(z, w.task);
+  w.character = normChar(w.character);
   if (typeof w.message !== "string") w.message = "";
   if (typeof w.messageAt !== "number") w.messageAt = 0;
   return w;
@@ -1245,46 +1254,146 @@ function restScene(){
 /* ══════════════════════════════════════════════════════════
    5. 캐릭터 그리기
    ══════════════════════════════════════════════════════════ */
-function characterMarkup(w){
-  const potato = w.character !== "sweet";
-  const helmet = w.helmet || "#ffc83d";
-  const hDark = shade(helmet, -0.42);
-  const skin = potato ? "#e2ab60" : "#7b4cb3";
-  const skinDark = potato ? "#b8803c" : "#59308b";
-  const skinLight = potato ? "#f4cd8e" : "#a479da";
-  const outline = potato ? "#8a5a24" : "#3d1f63";
+/* 캐릭터 설정 — potato/sweet(기존) + peach/corn/gamjatteok(신규) */
+const CHAR_EMOJI = { potato:"🥔", sweet:"🍠", peach:"🍑", corn:"🌽", gamjatteok:"🍡" };
+function normChar(ch){
+  const c = String(ch == null ? "" : ch).trim().toLowerCase();
+  if (c === "sweet" || c === "sweetpotato" || c === "sweet-potato" || c === "고구마") return "sweet";
+  if (c === "peach" || c === "복숭아") return "peach";
+  if (c === "corn" || c === "옥수수") return "corn";
+  if (c === "gamjatteok" || c === "gamja" || c === "감자떡") return "gamjatteok";
+  return "potato";
+}
+function charEmoji(ch){ return CHAR_EMOJI[normChar(ch)] || "🥔"; }
 
-  const eyeY = potato ? -33 : -36;
-  const eyeDX = potato ? 11 : 9;
-  const blushY = potato ? -26 : -29;
-  const blushDX = potato ? 19 : 15;
+const CHAR_STYLE = {
+  potato:    {skin:"#e2ab60", skinDark:"#b8803c", skinLight:"#f4cd8e", outline:"#8a5a24", eyeY:-33, eyeDX:11, blushY:-26, blushDX:19, armDX:26, pivotX:28, mouth:"#6a3f1c", helmet:"big",   blush:"#ff9aa8"},
+  sweet:     {skin:"#7b4cb3", skinDark:"#59308b", skinLight:"#a479da", outline:"#3d1f63", eyeY:-36, eyeDX:9,  blushY:-29, blushDX:15, armDX:21, pivotX:23, mouth:"#2c1748", helmet:"small", blush:"#ff9aa8"},
+  peach:     {skin:"#ffb1c1", skinDark:"#e37b99", skinLight:"#ffdbe1", outline:"#b5506e", eyeY:-33, eyeDX:11, blushY:-25, blushDX:20, armDX:26, pivotX:28, mouth:"#8a3a52", helmet:"big",   blush:"#ff7f95"},
+  corn:      {skin:"#ffd84f", skinDark:"#d7a326", skinLight:"#fff2a8", outline:"#9a6f16", eyeY:-34, eyeDX:10, blushY:-26, blushDX:17, armDX:23, pivotX:25, mouth:"#7a4a12", helmet:"mid",   blush:"#ff9a7a"},
+  gamjatteok:{skin:"#f3dba6", skinDark:"#cfa869", skinLight:"#fff4d6", outline:"#8f6a34", eyeY:-32, eyeDX:11, blushY:-25, blushDX:19, armDX:25, pivotX:27, mouth:"#6d4420", helmet:"big",   blush:"#ff9aa8"}
+};
+function charStyle(ch){ return CHAR_STYLE[normChar(ch)] || CHAR_STYLE.potato; }
+function charPivotX(ch){ return charStyle(ch).pivotX; }
 
-  const body = potato
-    ? '<ellipse cx="0" cy="-28" rx="29" ry="25" fill="' + skin + '" stroke="' + outline + '" stroke-width="2"/>'
-      + '<ellipse cx="-24" cy="-18" rx="8.5" ry="7" fill="' + skin + '" stroke="' + outline + '" stroke-width="1.8"/>'
-      + '<ellipse cx="23" cy="-15" rx="7.5" ry="6.2" fill="' + skin + '" stroke="' + outline + '" stroke-width="1.8"/>'
-      + '<ellipse cx="-9" cy="-38" rx="13" ry="8" fill="' + skinLight + '" opacity=".5"/>'
-      + '<ellipse cx="-15" cy="-19" rx="2.3" ry="1.7" fill="' + skinDark + '" opacity=".75"/>'
-      + '<ellipse cx="7" cy="-13" rx="2" ry="1.5" fill="' + skinDark + '" opacity=".75"/>'
-      + '<ellipse cx="17" cy="-33" rx="1.8" ry="1.3" fill="' + skinDark + '" opacity=".75"/>'
-    : '<path d="M0,-62 C19,-62 27,-42 25,-22 C23,-6 13,-2 0,-2 C-13,-2 -23,-6 -25,-22 C-27,-42 -19,-62 0,-62 Z" fill="' + skin + '" stroke="' + outline + '" stroke-width="2"/>'
+function charBodyMarkup(c, s){
+  const skin = s.skin, skinDark = s.skinDark, skinLight = s.skinLight, outline = s.outline;
+
+  if (c === "sweet"){
+    return '<path d="M0,-62 C19,-62 27,-42 25,-22 C23,-6 13,-2 0,-2 C-13,-2 -23,-6 -25,-22 C-27,-42 -19,-62 0,-62 Z" fill="' + skin + '" stroke="' + outline + '" stroke-width="2"/>'
       + '<path d="M-7,-55 C4,-58 12,-45 11,-32 C10,-21 3,-18 -3,-21 C-9,-24 -11,-42 -7,-55 Z" fill="' + skinLight + '" opacity=".42"/>'
       + '<path d="M-9,-13 C-3,-8 5,-8 10,-13 C10,-5 5,-2 0,-2 C-5,-2 -10,-5 -9,-13 Z" fill="#ffd98a" opacity=".92"/>'
       + '<ellipse cx="16" cy="-46" rx="1.8" ry="1.3" fill="' + skinDark + '" opacity=".7"/>';
+  }
 
-  const helmetDome = potato
-    ? '<path d="M-30,-47 A30,26 0 0 1 30,-47 Z" fill="' + helmet + '" stroke="' + hDark + '" stroke-width="1.6"/>'
-    : '<path d="M-24,-55 A24,22 0 0 1 24,-55 Z" fill="' + helmet + '" stroke="' + hDark + '" stroke-width="1.6"/>';
-  const helmetBrim = potato
-    ? '<rect x="-36" y="-49" width="72" height="6.5" rx="3.2" fill="' + hDark + '"/>'
-    : '<rect x="-30" y="-56" width="60" height="6" rx="3" fill="' + hDark + '"/>';
-  const helmetRidge = potato
-    ? '<rect x="-3.5" y="-71" width="7" height="24" rx="3.5" fill="' + hDark + '" opacity=".55"/>'
-    : '<rect x="-3.5" y="-75" width="7" height="20" rx="3.5" fill="' + hDark + '" opacity=".55"/>';
-  const helmetLamp = '<circle cx="0" cy="-58" r="4.2" fill="#fff6c9" stroke="' + hDark + '" stroke-width="1.2"/>'
-    + '<circle cx="0" cy="-58" r="7" fill="#fff6c9" opacity=".28"/>';
+  if (c === "peach"){
+    return '<g>'
+      /* 잎사귀 포인트 — 안전모 뒤로 삐져나온 잎 */
+      + '<path d="M18,-46 C25,-60 39,-64 45,-56 C39,-46 28,-42 18,-46 Z" fill="#6fcf7c" stroke="#3d8b52" stroke-width="1.4"/>'
+      + '<path d="M22,-48 C30,-52 37,-54 43,-56" stroke="#3d8b52" stroke-width="1.1" fill="none" stroke-linecap="round"/>'
+      + '<path d="M29,-48 C35,-52 40,-52 44,-50 C39,-44 33,-43 28,-44 Z" fill="#8fe091" stroke="#3d8b52" stroke-width="1.1"/>'
+      /* 복숭아 몸통 */
+      + '<path d="M0,-54 C18,-54 30,-41 30,-26 C30,-9 16,0 0,-1 C-16,0 -30,-9 -30,-26 C-30,-41 -18,-54 0,-54 Z" fill="' + skin + '" stroke="' + outline + '" stroke-width="2"/>'
+      /* 복숭아 골(홈) */
+      + '<path d="M7,-51 C14,-43 15,-30 9,-18" stroke="' + skinDark + '" stroke-width="2" fill="none" stroke-linecap="round" opacity=".55"/>'
+      /* 하이라이트 */
+      + '<ellipse cx="-10" cy="-38" rx="12" ry="7" fill="' + skinLight + '" opacity=".58"/>'
+      /* 복숭아 털 점 */
+      + '<circle cx="-16" cy="-19" r="1.5" fill="' + skinDark + '" opacity=".5"/>'
+      + '<circle cx="1" cy="-11" r="1.4" fill="' + skinDark + '" opacity=".45"/>'
+      + '<circle cx="-6" cy="-7" r="1.2" fill="' + skinDark + '" opacity=".4"/>'
+      + '</g>';
+  }
 
-  const armDX = potato ? 26 : 21;
+  if (c === "corn"){
+    let kernels = "";
+    for (let r = 0; r < 6; r++){
+      const ky = -56 + r * 7.4;
+      const half = 25 * Math.sqrt(Math.max(0, 1 - Math.pow((ky + 31.5) / 30.5, 2))) - 5.5;
+      const off = (r % 2) ? 3.5 : 0;
+      for (let kx = -half; kx <= half; kx += 7){
+        const x = kx + off;
+        if (Math.abs(x) > half) continue;
+        kernels += '<ellipse cx="' + x.toFixed(1) + '" cy="' + ky.toFixed(1) + '" rx="2.6" ry="2.9" fill="' + skinDark + '" opacity=".5"/>';
+      }
+    }
+    return '<g>'
+      /* 초록 껍질 포인트 — 옆으로 삐져나온 잎 */
+      + '<path d="M-17,-48 C-26,-56 -35,-50 -34,-40 C-27,-41 -21,-44 -17,-48 Z" fill="#79d17f" stroke="#3d8b52" stroke-width="1.3"/>'
+      + '<path d="M19,-48 C28,-56 35,-49 34,-39 C27,-41 22,-44 19,-48 Z" fill="#79d17f" stroke="#3d8b52" stroke-width="1.3"/>'
+      /* 옥수수 알 몸통 */
+      + '<path d="M0,-62 C15,-62 25,-48 25,-30 C25,-10 15,-1 0,-1 C-15,-1 -25,-10 -25,-30 C-25,-48 -15,-62 0,-62 Z" fill="' + skin + '" stroke="' + outline + '" stroke-width="2"/>'
+      + kernels
+      /* 좌우 초록 껍질 */
+      + '<path d="M-23,-21 C-34,-15 -32,0 -12,1 C-17,-5 -20,-12 -19,-23 Z" fill="#5fbf6c" stroke="#3d8b52" stroke-width="1.6"/>'
+      + '<path d="M23,-21 C34,-15 32,0 12,1 C17,-5 20,-12 19,-23 Z" fill="#5fbf6c" stroke="#3d8b52" stroke-width="1.6"/>'
+      + '<path d="M0,0 C-7,-4 -8,-12 -4,-18 C0,-13 4,-13 4,-18 C8,-12 7,-4 0,0 Z" fill="#79d17f" stroke="#3d8b52" stroke-width="1.4"/>'
+      + '</g>';
+  }
+
+  if (c === "gamjatteok"){
+    return '<g>'
+      /* 쫀득한 반달 감자떡 몸통 */
+      + '<path d="M0,-56 C18,-56 31,-41 31,-23 C31,-9 28,-2 17,-2 L-17,-2 C-28,-2 -31,-9 -31,-23 C-31,-41 -18,-56 0,-56 Z" fill="' + skin + '" stroke="' + outline + '" stroke-width="2"/>'
+      /* 윤기 하이라이트 */
+      + '<path d="M-20,-42 C-14,-50 -4,-53 3,-51 C-4,-47 -12,-42 -16,-34 Z" fill="' + skinLight + '" opacity=".9"/>'
+      + '<circle cx="-18" cy="-37" r="1.8" fill="#fff" opacity=".6"/>'
+      /* 팥소 포인트 */
+      + '<path d="M4,-30 C13,-32 20,-26 19,-17 C14,-22 9,-24 3,-25 Z" fill="#8a4a63" opacity=".78"/>'
+      + '<circle cx="9" cy="-21" r="2.3" fill="#6b3049" opacity=".8"/>'
+      + '<circle cx="15" cy="-25" r="1.5" fill="#6b3049" opacity=".7"/>'
+      /* 감자빛 고운 점 */
+      + '<circle cx="-10" cy="-14" r="1.9" fill="' + skinDark + '" opacity=".55"/>'
+      + '<circle cx="4" cy="-10" r="1.5" fill="' + skinDark + '" opacity=".45"/>'
+      + '<circle cx="-20" cy="-20" r="1.4" fill="' + skinDark + '" opacity=".4"/>'
+      + '</g>';
+  }
+
+  /* potato (기본) */
+  return '<g>'
+    + '<ellipse cx="0" cy="-28" rx="29" ry="25" fill="' + skin + '" stroke="' + outline + '" stroke-width="2"/>'
+    + '<ellipse cx="-24" cy="-18" rx="8.5" ry="7" fill="' + skin + '" stroke="' + outline + '" stroke-width="1.8"/>'
+    + '<ellipse cx="23" cy="-15" rx="7.5" ry="6.2" fill="' + skin + '" stroke="' + outline + '" stroke-width="1.8"/>'
+    + '<ellipse cx="-9" cy="-38" rx="13" ry="8" fill="' + skinLight + '" opacity=".5"/>'
+    + '<ellipse cx="-15" cy="-19" rx="2.3" ry="1.7" fill="' + skinDark + '" opacity=".75"/>'
+    + '<ellipse cx="7" cy="-13" rx="2" ry="1.5" fill="' + skinDark + '" opacity=".75"/>'
+    + '<ellipse cx="17" cy="-33" rx="1.8" ry="1.3" fill="' + skinDark + '" opacity=".75"/>'
+    + '</g>';
+}
+
+function charHelmetMarkup(c, helmet, hDark){
+  let dome, brim, ridge, lampY;
+  if (c === "sweet"){
+    dome = '<path d="M-24,-55 A24,22 0 0 1 24,-55 Z" fill="' + helmet + '" stroke="' + hDark + '" stroke-width="1.6"/>';
+    brim = '<rect x="-30" y="-56" width="60" height="6" rx="3" fill="' + hDark + '"/>';
+    ridge = '<rect x="-3.5" y="-75" width="7" height="20" rx="3.5" fill="' + hDark + '" opacity=".55"/>';
+    lampY = -58;
+  } else if (c === "corn"){
+    dome = '<path d="M-27,-54 A27,24 0 0 1 27,-54 Z" fill="' + helmet + '" stroke="' + hDark + '" stroke-width="1.6"/>';
+    brim = '<rect x="-33" y="-56" width="66" height="6" rx="3" fill="' + hDark + '"/>';
+    ridge = '<rect x="-3.5" y="-77" width="7" height="23" rx="3.5" fill="' + hDark + '" opacity=".55"/>';
+    lampY = -65;
+  } else {
+    dome = '<path d="M-30,-47 A30,26 0 0 1 30,-47 Z" fill="' + helmet + '" stroke="' + hDark + '" stroke-width="1.6"/>';
+    brim = '<rect x="-36" y="-49" width="72" height="6.5" rx="3.2" fill="' + hDark + '"/>';
+    ridge = '<rect x="-3.5" y="-71" width="7" height="24" rx="3.5" fill="' + hDark + '" opacity=".55"/>';
+    lampY = -58;
+  }
+  const lamp = '<circle cx="0" cy="' + lampY + '" r="4.2" fill="#fff6c9" stroke="' + hDark + '" stroke-width="1.2"/>'
+    + '<circle cx="0" cy="' + lampY + '" r="7" fill="#fff6c9" opacity=".28"/>';
+  return dome + brim + ridge + lamp;
+}
+
+function characterMarkup(w){
+  const c = normChar(w.character);
+  const s = charStyle(c);
+  const helmet = w.helmet || "#ffc83d";
+  const hDark = shade(helmet, -0.42);
+  const skin = s.skin, skinDark = s.skinDark, outline = s.outline;
+  const eyeY = s.eyeY, eyeDX = s.eyeDX, blushY = s.blushY, blushDX = s.blushDX, armDX = s.armDX;
+
+  const body = charBodyMarkup(c, s);
+  const helmetParts = charHelmetMarkup(c, helmet, hDark);
 
   return '<g class="worker-body">'
     /* 그림자 */
@@ -1299,15 +1408,15 @@ function characterMarkup(w){
     + '<circle cx="' + (-eyeDX + 1.4) + '" cy="' + (eyeY - 1.6) + '" r="1.5" fill="#fff"/>'
     + '<circle cx="' + (eyeDX + 1.4) + '" cy="' + (eyeY - 1.6) + '" r="1.5" fill="#fff"/>'
     /* 볼터치 */
-    + '<ellipse cx="' + (-blushDX) + '" cy="' + blushY + '" rx="5" ry="3.4" fill="#ff9aa8" opacity=".55"/>'
-    + '<ellipse cx="' + blushDX + '" cy="' + blushY + '" rx="5" ry="3.4" fill="#ff9aa8" opacity=".55"/>'
+    + '<ellipse cx="' + (-blushDX) + '" cy="' + blushY + '" rx="5" ry="3.4" fill="' + s.blush + '" opacity=".55"/>'
+    + '<ellipse cx="' + blushDX + '" cy="' + blushY + '" rx="5" ry="3.4" fill="' + s.blush + '" opacity=".55"/>'
     /* 입 */
-    + '<path d="M-4,' + (eyeY + 9) + ' q4,4 8,0" stroke="#6a3f1c" stroke-width="1.6" fill="none" stroke-linecap="round"/>'
+    + '<path d="M-4,' + (eyeY + 9) + ' q4,4 8,0" stroke="' + s.mouth + '" stroke-width="1.6" fill="none" stroke-linecap="round"/>'
     /* 다리 */
     + '<ellipse cx="-9" cy="-3" rx="7" ry="4.5" fill="' + skinDark + '"/>'
     + '<ellipse cx="9" cy="-3" rx="7" ry="4.5" fill="' + skinDark + '"/>'
     /* 안전모 */
-    + helmetDome + helmetBrim + helmetRidge + helmetLamp
+    + helmetParts
     /* 앞쪽 팔 — 채굴(곡괭이) */
     + '<g class="pose pose-mine">'
     +   '<g class="swing">'
@@ -1361,7 +1470,7 @@ function mountWorker(w){
     bubble: null
   };
   w._phase = Math.random() * 6.28;
-  w._pivotX = (w.character === "sweet" ? 23 : 28);
+  w._pivotX = charPivotX(w.character);
   w._x = SLOTS[w.zone][0];
   w._y = GROUND[w.zone];
   w._taskEl = null;
@@ -1557,7 +1666,7 @@ function renderWorkerList(){
     li.className = "wrow" + (w.id === selectedId ? " sel" : "");
     li.dataset.id = w.id;
     li.innerHTML = '<span class="avatar" style="background:' + shade(t.color, -0.55) + ';color:' + t.color + '">'
-      + (w.character === "sweet" ? "🍠" : "🥔") + '</span>'
+      + charEmoji(w.character) + '</span>'
       + '<div class="winfo"><div class="wtop"><span class="nm">' + escapeHtml(w.name) + '</span></div>'
       + '<span class="wtask" title="' + escapeHtml(taskForZone(w.zone, w.task)) + '">' + escapeHtml(taskForZone(w.zone, w.task)) + '</span></div>'
       + '<span class="wst ' + stKey + '">' + st.short + '</span>';
@@ -1594,7 +1703,7 @@ function renderDetail(){
   box.classList.remove("hidden");
   const t = TEAMS[w.team] || TEAMS.other;
   const av = document.getElementById("d-avatar");
-  av.textContent = w.character === "sweet" ? "🍠" : "🥔";
+  av.textContent = charEmoji(w.character);
   av.style.background = shade(t.color, -0.55);
   av.style.color = t.color;
   document.getElementById("d-name").textContent = w.name;
@@ -1692,7 +1801,7 @@ function logActivity(text){
 /* ══════════════════════════════════════════════════════════
    8. 근로자 추가 / 삭제
    ══════════════════════════════════════════════════════════ */
-let addDraft = {team:"pickle", character:"potato", helmet:HELMETS[0]};
+let addDraft = {team:"pickle", character:"peach", helmet:HELMETS[0]};
 
 function buildSwatches(){
   const box = document.getElementById("add-helmet");
@@ -1842,7 +1951,7 @@ function applySnapshot(snap){
     if (ex){
       if (typeof sw.name === "string" && sw.name) ex.name = sw.name;
       if (sw.team && TEAMS[sw.team]) ex.team = sw.team;
-      if (sw.character) ex.character = sw.character;
+      if (sw.character) ex.character = normChar(sw.character);
       if (sw.helmet) ex.helmet = sw.helmet;
       if (!legacy){
         if (zone && ex.zone !== zone){
@@ -1860,7 +1969,7 @@ function applySnapshot(snap){
     }
     if (typeof sw.name !== "string" || !sw.name) return;
     const z = zone || "rest";
-    const nw = newWorker(sw.name, sw.team || "other", sw.character || "potato", sw.helmet || HELMETS[0], z, typeof sw.task === "string" ? sw.task : "");
+    const nw = newWorker(sw.name, sw.team || "other", normChar(sw.character || "potato"), sw.helmet || HELMETS[0], z, typeof sw.task === "string" ? sw.task : "");
     nw.id = sw.id || uid();
     nw.message = sw.message || "";
     nw.messageAt = sw.messageAt || 0;
@@ -1955,10 +2064,18 @@ function connectDb(url){
     sync.es.onerror = function(){ /* 자동 재연결 */ };
   }catch(e){}
 
-  pushNow();
-  beat();
-  if (sync.peerTimer) clearInterval(sync.peerTimer);
-  sync.peerTimer = setInterval(beat, 25000);
+  /* 첫 연결 시 원격 상태를 먼저 받아와 병합한 뒤 푸시 — 새로 연 화면이 라이브 상태를 덮어쓰지 않도록 */
+  const afterHydrate = function(){
+    pushNow();
+    beat();
+    if (sync.peerTimer) clearInterval(sync.peerTimer);
+    sync.peerTimer = setInterval(beat, 25000);
+  };
+  try{
+    fetch(url + "/mine/state.json").then(function(r){ return r.ok ? r.json() : null; }).then(function(rem){
+      if (rem && rem.workers) applySnapshot(rem);
+    }).catch(function(){}).then(afterHydrate);
+  }catch(e){ afterHydrate(); }
 
   updateDock();
   updateDbModal();
@@ -2133,7 +2250,7 @@ function chatMsgHtml(m){
   const isMe = m.kind === "me";
   const t = TEAMS[m.team] || TEAMS.other;
   const color = isMe ? "#ffcf4d" : t.color;
-  const av = isMe ? "🧑" : (m.char === "sweet" ? "🍠" : "🥔");
+  const av = isMe ? "🧑" : charEmoji(m.char);
   return '<div class="cmsg ' + (isMe ? "me" : "ai") + '" data-id="' + escapeHtml(m.id) + '">'
     + '<span class="cav" style="color:' + color + ';border-color:' + color + '55;background:' + shade(color, -0.72) + '">' + av + '</span>'
     + '<div class="cbody"><span class="cwho" style="color:' + color + '">' + escapeHtml(m.name) + '</span>'
@@ -2168,7 +2285,7 @@ function renderChatSpeakers(){
   const cur = sel.value || chat.speaker || "me";
   let html = '<option value="me">🙂 나 (조태양)</option>';
   state.workers.forEach(function(w){
-    const ch = w.character === "sweet" ? "🍠" : "🥔";
+    const ch = charEmoji(w.character);
     const st = STATUS[ZONE_STATUS[w.zone] || "idle"] || STATUS.idle;
     html += '<option value="w:' + escapeHtml(w.id) + '">' + ch + ' ' + escapeHtml(w.name) + ' · ' + (st.short || "") + '</option>';
   });
@@ -2408,11 +2525,27 @@ function scheduleOneReply(w, text, extraDelay){
   }, delay);
 }
 
+function workerAliases(w){
+  const out = [];
+  const add = function(v){
+    const s = String(v || "").trim().toLowerCase();
+    if (s.length >= 2 && out.indexOf(s) < 0) out.push(s);
+  };
+  const nm = String(w.name || "");
+  add(nm);
+  nm.replace(/[()\[\]{}（）]/g, " ").split(/\s+/).forEach(add);
+  (TEAM_ALIASES[w.team] || []).forEach(add);
+  add(w.team);
+  return out;
+}
+
 function scheduleAiReply(text, excludeId){
   const pool = state.workers.filter(function(w){ return w.id !== excludeId; });
   if (!pool.length) return;
   const t = String(text || "").toLowerCase();
-  const named = pool.filter(function(w){ return w.name && t.indexOf(String(w.name).toLowerCase()) >= 0; });
+  const named = pool.filter(function(w){
+    return workerAliases(w).some(function(a){ return t.indexOf(a) >= 0; });
+  });
   let targets = [];
   if (named.length) targets = [named[0]];
   else if (taskFromInstruction(text)){
