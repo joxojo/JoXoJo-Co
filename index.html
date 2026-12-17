@@ -35,7 +35,7 @@ button,input{font-family:inherit}
 #app{
   max-width:1480px;margin:0 auto;padding:14px 14px 22px;
   display:grid;grid-template-columns:minmax(0,1fr) 336px;
-  grid-template-rows:auto auto 1fr;gap:12px;
+  grid-template-rows:auto auto 1fr auto auto;gap:12px;
   transition:opacity .3s ease, filter .3s ease;
 }
 body.locked #app{opacity:0;pointer-events:none;filter:blur(6px)}
@@ -228,8 +228,76 @@ body.locked #app{opacity:0;pointer-events:none;filter:blur(6px)}
 .log ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;max-height:150px;overflow:auto}
 .log li{font-size:10.5px;color:var(--dim);line-height:1.4;display:flex;gap:6px}
 .log li span.t{color:var(--dim2);font-variant-numeric:tabular-nums;flex:none}
+/* ---------- 광산 무전기 · AI 채팅 ---------- */
+.chat-panel{
+  grid-column:1/-1;grid-row:4;display:flex;flex-direction:column;gap:9px;min-width:0;
+  background:linear-gradient(180deg,rgba(24,19,41,.95),rgba(17,13,30,.95));
+  border:1px solid var(--line);border-radius:var(--radius);padding:13px;box-shadow:var(--shadow);
+}
+.chat-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chat-brand{display:flex;align-items:center;gap:9px;min-width:0}
+.chat-radio{
+  width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:17px;flex:none;
+  background:linear-gradient(150deg,#2c2350,#181227);border:1px solid var(--line2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14);
+}
+.chat-brand h2{margin:0;font-size:13px;letter-spacing:-.2px}
+.chat-brand p{margin:1px 0 0;font-size:10.5px;color:var(--dim2)}
+.chat-db{
+  font-size:10px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap;
+  border:1px solid var(--line);color:var(--gold);background:rgba(255,207,77,.08);
+}
+.chat-db.live{color:var(--emerald);border-color:rgba(95,240,180,.35);background:rgba(95,240,180,.1)}
+.chat-count{font-size:10.5px;color:var(--dim2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.chat-actions{display:flex;gap:6px;margin-left:auto}
+.chat-actions .mini.btn-danger{border-color:rgba(255,120,120,.45);color:#ffb3b3;background:rgba(255,90,90,.12)}
+.chat-list-wrap{position:relative}
+.chat-list{
+  height:520px;overflow-y:auto;overflow-x:hidden;padding:7px 7px;border-radius:14px;
+  background:rgba(0,0,0,.26);border:1px solid var(--line);
+  scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent;overscroll-behavior:contain;
+}
+.chat-list::-webkit-scrollbar{width:8px}
+.chat-list::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:99px}
+.chat-empty{
+  position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;
+  font-size:12px;color:var(--dim);line-height:1.8;
+}
+.chat-empty span{font-size:11px;color:var(--dim2)}
+.cmsg{display:flex;align-items:flex-start;gap:7px;padding:3px 9px;border-radius:9px;font-size:12.5px;line-height:1.42}
+.cmsg + .cmsg{margin-top:2px}
+.cmsg.me{background:rgba(255,207,77,.055);border:1px solid rgba(255,207,77,.13)}
+.cav{
+  flex:none;width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font-size:12px;
+  border:1px solid var(--line2);background:rgba(255,255,255,.06);margin-top:1px;
+}
+.cbody{flex:1;min-width:0;word-break:break-word;overflow-wrap:anywhere}
+.cwho{font-weight:800;margin-right:5px}
+.ctime{font-size:9.5px;color:var(--dim2);margin-right:6px;font-variant-numeric:tabular-nums}
+.ctext{color:var(--txt)}
+.cmsg.typing .typing-t{color:var(--dim2);font-style:italic}
+.chat-form{display:grid;grid-template-columns:180px minmax(0,1fr) auto;gap:7px}
+.chat-form select,.chat-form input{
+  min-width:0;background:rgba(0,0,0,.32);border:1px solid var(--line2);color:var(--txt);
+  border-radius:11px;padding:10px 12px;font-size:12.5px;font-family:inherit;
+}
+.chat-form select{padding-right:6px}
+.chat-form select:focus,.chat-form input:focus{outline:none;border-color:rgba(255,207,77,.6)}
+.chat-form input::placeholder{color:#6a6187}
+.chat-form button{
+  border:0;border-radius:11px;padding:0 18px;background:linear-gradient(160deg,#ffd977,#f7ab2f);
+  color:#26170a;font-weight:800;font-size:12.5px;cursor:pointer;white-space:nowrap;
+}
+.chat-form button:active{transform:translateY(1px)}
+.chat-quick{display:flex;flex-wrap:wrap;gap:5px}
+.chat-quick button{
+  border:1px dashed var(--line2);background:transparent;color:var(--dim2);border-radius:99px;
+  padding:5px 10px;font-size:10.5px;cursor:pointer;
+}
+.chat-quick button:hover{color:var(--txt);border-color:var(--line2);background:rgba(255,255,255,.04)}
+
 .foot{
-  grid-column:1/-1;grid-row:4;display:flex;gap:10px;flex-wrap:wrap;align-items:center;
+  grid-column:1/-1;grid-row:5;display:flex;gap:10px;flex-wrap:wrap;align-items:center;
   font-size:10.5px;color:var(--dim2);padding:2px 4px 0;line-height:1.6;
 }
 .foot b{color:var(--dim);font-weight:700}
@@ -325,6 +393,12 @@ body.locked #app{opacity:0;pointer-events:none;filter:blur(6px)}
 @media (max-width:860px){
   #app{grid-template-columns:1fr;grid-template-rows:auto;padding:10px 10px 26px;gap:10px}
   .panel{grid-row:4;grid-column:1;max-height:none}
+  .chat-panel{grid-row:5}
+  .chat-list{height:430px}
+  .chat-form{grid-template-columns:minmax(0,1fr) auto}
+  .chat-form select{grid-column:1/-1}
+  .chat-actions{margin-left:0;width:100%}
+  .chat-actions .mini{flex:1}
   .map{grid-template-columns:1fr}
   .zone + .zone{border-left:0;border-top:1px dashed rgba(255,255,255,.10)}
   .brand h1{font-size:16px}
@@ -334,7 +408,7 @@ body.locked #app{opacity:0;pointer-events:none;filter:blur(6px)}
   .top-actions .btn{flex:1;justify-content:center}
   .top-actions #btn-lock{flex:0 0 auto}
   .dock{margin-left:0;width:100%}
-  .foot{margin-top:4px;grid-row:5}
+  .foot{margin-top:4px;grid-row:6}
   .foot-dim{margin-left:0}
   .dock-sub{max-width:none}
   .bubble{max-width:150px;font-size:10.5px}
@@ -464,6 +538,35 @@ body.locked #app{opacity:0;pointer-events:none;filter:blur(6px)}
       <ul id="activity"></ul>
     </div>
   </aside>
+
+  <!-- ══════════════ 광산 무전기 · AI 채팅 (하단) ══════════════ -->
+  <section class="chat-panel" id="chat-panel" aria-label="광산 무전기 AI 채팅">
+    <div class="chat-head">
+      <div class="chat-brand">
+        <span class="chat-radio" aria-hidden="true">📻</span>
+        <div>
+          <h2>광산 무전기 · AI 채팅방</h2>
+          <p>광산에 있는 AI 근로자와 실시간으로 이야기해요 · 최근 100개 보관</p>
+        </div>
+      </div>
+      <span class="chat-db" id="chat-db">로컬 저장</span>
+      <span class="chat-count" id="chat-count">0 / 100</span>
+      <div class="chat-actions">
+        <button class="mini on" id="chat-autoreply" type="button" title="내가 말을 걸면 AI가 광산 상황에 맞춰 답장해요">AI 답장 ON</button>
+        <button class="mini" id="chat-clear" type="button" title="채팅 기록을 지워요">지우기</button>
+      </div>
+    </div>
+    <div class="chat-list-wrap">
+      <div class="chat-list" id="chat-list" role="log" aria-live="polite"></div>
+      <div class="chat-empty" id="chat-empty">📻 무전기 채널이 열려 있어요<br><span>아래에서 첫 마디를 건네보세요 — 예: "다들 뭐해?"</span></div>
+    </div>
+    <div class="chat-quick" id="chat-quick"></div>
+    <form class="chat-form" id="chat-form" autocomplete="off">
+      <select id="chat-speaker" aria-label="보내는 사람 선택"></select>
+      <input id="chat-input" type="text" maxlength="200" placeholder="메시지를 입력하세요…" aria-label="채팅 메시지">
+      <button type="submit" id="chat-send">보내기</button>
+    </form>
+  </section>
 
   <footer class="foot">
     <span><b>⛏ 채굴실</b> 광맥을 캐고 · <b>🚃 운반로</b> 광석을 실어 나르고 · <b>🔥 휴게실</b>에서 충전합니다.</span>
@@ -1437,6 +1540,7 @@ function renderWorkerList(){
   if (c) c.textContent = state.workers.length;
   paintResources();
   updateEmptyHints();
+  renderChatSpeakers();
 }
 
 function escapeHtml(s){
@@ -1742,6 +1846,7 @@ function connectDb(url){
         if (msg.path === "/" ) tree = msg.data || {};
         if (tree.state) applySnapshot(tree.state);
         updatePeers(tree.peers || {});
+        syncChatFromTree(tree);
       }catch(e){}
     });
     sync.es.addEventListener("patch", function(ev){
@@ -1751,6 +1856,7 @@ function connectDb(url){
         for (const p in d) tree = rootSet(tree, (msg.path && msg.path !== "/" ? msg.path : "") + p, d[p]);
         if (tree.state) applySnapshot(tree.state);
         updatePeers(tree.peers || {});
+        syncChatFromTree(tree);
       }catch(e){}
     });
     sync.es.onerror = function(){ /* 자동 재연결 */ };
@@ -1794,6 +1900,7 @@ function disconnectDb(silent){
   }
   sync.mode = "local";
   sync.dbUrl = "";
+  chat.remoteSig = null;
   try{ localStorage.removeItem("ai-mining-camp.db"); }catch(e){}
   updateDock();
   updateDbModal();
@@ -1841,6 +1948,7 @@ function updateDock(){
     chipMode.textContent = "로컬 모드 · 이 브라우저에만 저장";
     chipShare.classList.add("hidden");
   }
+  updateChatStatus();
 }
 
 function updateDbModal(){
@@ -1861,6 +1969,427 @@ function updateDbModal(){
     led.classList.remove("live");
     share.classList.add("hidden");
   }
+}
+
+/* ══════════════════════════════════════════════════════════
+   9.5 광산 무전기 — AI 채팅 (Firebase mine/chat + localStorage)
+   ══════════════════════════════════════════════════════════ */
+const LS_CHAT = "ai-mining-camp.chat.v1";
+const CHAT_MAX = 100;
+const chat = {
+  messages: [],
+  speaker: "me",
+  autoReply: true,
+  remoteSig: null,
+  remoteIds: {},
+  pendingReplies: []
+};
+
+function newChatId(){
+  return "c" + Date.now().toString(36) + uid();
+}
+
+function normalizeChatMsg(raw, key){
+  if (!raw || typeof raw !== "object" || typeof raw.text !== "string") return null;
+  const kind = raw.kind === "ai" ? "ai" : "me";
+  const id = String(raw.id || key || newChatId()).replace(/[.#$\/\[\]]/g, "");
+  return {
+    id: id,
+    by: String(raw.by || ""),
+    kind: kind,
+    wid: String(raw.wid || ""),
+    name: String(raw.name || (kind === "me" ? "나 (조태양)" : "AI")).slice(0, 30),
+    team: String(raw.team || (kind === "me" ? "me" : "other")),
+    char: String(raw.char || ""),
+    text: String(raw.text).slice(0, 300),
+    at: Number(raw.at) || 0
+  };
+}
+
+function chatSort(a, b){
+  return (a.at - b.at) || (a.id < b.id ? -1 : (a.id > b.id ? 1 : 0));
+}
+
+function loadChatLocal(){
+  try{
+    const raw = localStorage.getItem(LS_CHAT);
+    if (!raw) return [];
+    const arr = JSON.parse(raw);
+    if (!Array.isArray(arr)) return [];
+    const out = [];
+    arr.forEach(function(m){
+      const n = normalizeChatMsg(m, m && m.id);
+      if (n && n.text) out.push(n);
+    });
+    out.sort(chatSort);
+    return out.slice(-CHAT_MAX);
+  }catch(e){ return []; }
+}
+
+function saveChatLocal(){
+  try{ localStorage.setItem(LS_CHAT, JSON.stringify(chat.messages.slice(-CHAT_MAX))); }catch(e){}
+}
+
+function chatTime(ts){
+  const d = new Date(Number(ts) || Date.now());
+  return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+}
+
+function chatMsgHtml(m){
+  const isMe = m.kind === "me";
+  const t = TEAMS[m.team] || TEAMS.other;
+  const color = isMe ? "#ffcf4d" : t.color;
+  const av = isMe ? "🧑" : (m.char === "sweet" ? "🍠" : "🥔");
+  return '<div class="cmsg ' + (isMe ? "me" : "ai") + '" data-id="' + escapeHtml(m.id) + '">'
+    + '<span class="cav" style="color:' + color + ';border-color:' + color + '55;background:' + shade(color, -0.72) + '">' + av + '</span>'
+    + '<div class="cbody"><span class="cwho" style="color:' + color + '">' + escapeHtml(m.name) + '</span>'
+    + '<span class="ctime">' + chatTime(m.at) + '</span>'
+    + '<span class="ctext">' + escapeHtml(m.text) + '</span></div></div>';
+}
+
+function renderChat(forceBottom){
+  const list = document.getElementById("chat-list");
+  if (!list) return;
+  const nearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 90;
+  const stick = forceBottom === true || nearBottom;
+  let html = "";
+  chat.messages.forEach(function(m){ html += chatMsgHtml(m); });
+  const pend = chat.pendingReplies[chat.pendingReplies.length - 1];
+  if (pend){
+    html += '<div class="cmsg typing"><span class="cav" style="color:#a97bff">✍️</span>'
+      + '<div class="cbody"><span class="cwho" style="color:#a97bff">' + escapeHtml(pend.name) + '</span>'
+      + '<span class="ctext typing-t">답장 쓰는 중…</span></div></div>';
+  }
+  list.innerHTML = html;
+  const empty = document.getElementById("chat-empty");
+  if (empty) empty.classList.toggle("hidden", chat.messages.length > 0);
+  const cnt = document.getElementById("chat-count");
+  if (cnt) cnt.textContent = chat.messages.length + " / " + CHAT_MAX;
+  if (stick) list.scrollTop = list.scrollHeight;
+}
+
+function renderChatSpeakers(){
+  const sel = document.getElementById("chat-speaker");
+  if (!sel) return;
+  const cur = sel.value || chat.speaker || "me";
+  let html = '<option value="me">🙂 나 (조태양)</option>';
+  state.workers.forEach(function(w){
+    const ch = w.character === "sweet" ? "🍠" : "🥔";
+    html += '<option value="w:' + escapeHtml(w.id) + '">' + ch + ' ' + escapeHtml(w.name) + ' · ' + (ZONE_SHORT[w.zone] || "") + '</option>';
+  });
+  sel.innerHTML = html;
+  sel.value = cur;
+  if (sel.value !== cur) sel.value = "me";
+  chat.speaker = sel.value || "me";
+}
+
+function updateChatStatus(){
+  const el = document.getElementById("chat-db");
+  if (!el) return;
+  if (sync.mode === "live" && sync.dbUrl){
+    el.textContent = "⚡ 실시간 동기화";
+    el.classList.add("live");
+    el.title = sync.dbUrl + "/mine/chat";
+  } else {
+    el.textContent = "💾 로컬 저장";
+    el.classList.remove("live");
+    el.title = "이 브라우저에만 저장됩니다";
+  }
+}
+
+function putRemoteChat(msg){
+  if (sync.mode !== "live" || !sync.dbUrl) return;
+  const payload = {
+    id: msg.id, by: msg.by, kind: msg.kind, wid: msg.wid, name: msg.name,
+    team: msg.team, char: msg.char, text: msg.text, at: msg.at
+  };
+  try{
+    fetch(sync.dbUrl + "/mine/chat/" + encodeURIComponent(msg.id) + ".json", {
+      method: "PUT",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(payload)
+    }).then(function(){ updateChatStatus(); }).catch(function(){});
+  }catch(e){}
+}
+
+function deleteRemoteChat(ids){
+  if (sync.mode !== "live" || !sync.dbUrl || !ids || !ids.length) return;
+  const patch = {};
+  ids.forEach(function(id){ patch[id] = null; });
+  try{
+    fetch(sync.dbUrl + "/mine/chat.json", {
+      method: "PATCH",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(patch)
+    }).catch(function(){});
+  }catch(e){}
+}
+
+function pushChatMessage(msg){
+  chat.messages.push(msg);
+  chat.messages.sort(chatSort);
+  if (chat.messages.length > CHAT_MAX){
+    const drop = chat.messages.splice(0, chat.messages.length - CHAT_MAX);
+    const rids = [];
+    drop.forEach(function(m){ if (chat.remoteIds[m.id]) rids.push(m.id); });
+    deleteRemoteChat(rids);
+    rids.forEach(function(id){ delete chat.remoteIds[id]; });
+  }
+  saveChatLocal();
+  renderChat(true);
+  putRemoteChat(msg);
+}
+
+function applyRemoteChat(remote){
+  const list = [];
+  const ids = {};
+  Object.keys(remote || {}).forEach(function(k){
+    const m = normalizeChatMsg(remote[k], k);
+    if (!m || !m.text) return;
+    m.id = String(k);
+    if (ids[m.id]) return;
+    list.push(m); ids[m.id] = true;
+  });
+  /* 아직 서버에 반영되지 않은 이번 세션 메시지 유지 */
+  chat.messages.forEach(function(m){
+    if (m && m.by === sync.clientId && !ids[m.id]){ list.push(m); ids[m.id] = true; }
+  });
+  list.sort(chatSort);
+  let overflow = [];
+  if (list.length > CHAT_MAX) overflow = list.splice(0, list.length - CHAT_MAX);
+  chat.messages = list;
+  chat.remoteIds = ids;
+  saveChatLocal();
+  renderChat(false);
+  if (overflow.length){
+    const rids = [];
+    overflow.forEach(function(m){ if (remote && remote[m.id]) rids.push(m.id); });
+    deleteRemoteChat(rids);
+  }
+}
+
+function syncChatFromTree(tree){
+  const remote = (tree && tree.chat && typeof tree.chat === "object") ? tree.chat : {};
+  const keys = Object.keys(remote).sort();
+  let sig = "";
+  for (let i = 0; i < keys.length; i++){
+    const m = remote[keys[i]];
+    sig += keys[i] + ":" + ((m && m.at) || 0) + ":" + ((m && m.text && m.text.length) || 0) + "|";
+  }
+  if (sig === chat.remoteSig) return;
+  chat.remoteSig = sig;
+  applyRemoteChat(remote);
+}
+
+const CHAT_TPL = {
+  greet: [
+    "안녕하세요! {name}입니다. 오늘도 안전하게 광석 캐요 ⛏",
+    "어, 안녕하세요! 무전기 잘 들려요 📻",
+    "반가워요! 지금 {zn}에서 열심히 일하는 중이에요",
+    "하이하이! 오늘 광산 컨디션 좋아요 ✨"
+  ],
+  thanks: [
+    "별말씀을요! 같이 캐는 사이잖아요 😊",
+    "제가 더 고마워요! 오늘도 좋은 광석 많이 캐요 ⛏",
+    "덕분에 힘이 나요! 금 {gold}개 더 캘게요"
+  ],
+  bye: [
+    "수고하셨어요! 내일도 안전하게 봐요 👋",
+    "오늘 광석 {total}개 캤어요. 푹 쉬세요!",
+    "잘 가요! {zn}에서 열심히 일하고 있을게요 ⛏"
+  ],
+  rest: [
+    "그럼 휴게실에서 잠깐 쉬어 가요! 지금 제 에너지는 {en}%예요",
+    "맞아요, 가끔은 쉬어야 광석이 잘 보여요. 모닥불이 아늑해요 🔥",
+    "저도 곧 휴게실에서 커피 한 잔 할게요 ☕"
+  ],
+  status: [
+    "지금 {zn}에서 일하는 중이에요! 에너지는 {en}%예요",
+    "한창 일하는 중이에요. 오늘 금 {gold} · 다이아 {dia} · 에메랄드 {eme}개 캤어요 ⛏",
+    "{zn}에 있어요! 모아 둔 광석은 총 {total}개예요"
+  ],
+  gold: [
+    "금은 지금 {gold}개 모였어요! 광맥이 아직 반짝이고 있어요 ✨",
+    "금맥 쪽 곡괭이가 신났어요. {gold}개까지 캤어요 ⛏"
+  ],
+  diamond: [
+    "다이아는 {dia}개! 파란 광맥을 노려보세요 💎",
+    "다이아 나오면 제일 신나요! 지금까지 {dia}개예요 ✨"
+  ],
+  emerald: [
+    "에메랄드는 {eme}개 있어요. 초록 광맥도 반짝이고 있어요 💚",
+    "에메랄드 {eme}개! 오늘 광량 괜찮은데요?"
+  ],
+  coffee: [
+    "커피 한 잔! 휴게실 커피머신이 기다리고 있어요 ☕",
+    "밥은 챙겨 먹었어요? 광산은 늘 든든해야 해요 🍚",
+    "간식 타임이요? 저는 휴게실 쿠키 좋아해요 🍪"
+  ],
+  safety: [
+    "안전모는 꼭 쓰고! 갱도 안은 늘 서늘하니 몸 조심해요 ⛏",
+    "광산 안전이 제일이에요. 곡괭이 휘두를 때 앞사람 조심하구요!",
+    "오늘도 무사고! 안전 수칙 지키며 캐요 💪"
+  ],
+  cheer: [
+    "화이팅! 오늘 금 {gold}개 · 광석 {total}개 가즈아 ⛏",
+    "같이 힘내요! 곧 광차가 가득 찰 것 같아요 🚃",
+    "좋아요, 한 삽 더! 광맥이 반짝이고 있어요 ✨"
+  ],
+  mine: [
+    "지금 {zn}에서 곡괭이질 중이에요! 오늘 금 {gold} · 다이아 {dia} · 에메랄드 {eme}개 캤어요 ⛏",
+    "광맥이 반짝이는 게 보여요! 다이아 나올 때까지 한 삽 더 💎",
+    "{zn}에서 한창 캐는 중이에요. 에너지 {en}% 아직 멀쩡해요!"
+  ],
+  trolley: [
+    "트롤리 운반로에서 광석 {total}개를 싣고 왕복 중이에요 🚃",
+    "레일 상태 좋아요! 이번 광차는 금·다이아 가득 실었어요 ✨",
+    "{zn}에서 광차 굴리는 중이에요. 에너지 {en}%!"
+  ],
+  restzone: [
+    "휴게실 모닥불 앞에서 충전 중이에요… 지금 에너지 {en}% 🔥",
+    "커피 한 잔하고 충전 중이에요 ☕ 금방 다시 캐러 갈게요!",
+    "{zn}이 아늑해서 나가기 싫어요… 에너지 {en}%까지 찼어요"
+  ]
+};
+
+function fillChatTpl(s, ctx){
+  return String(s).replace(/\{(\w+)\}/g, function(m, k){ return ctx[k] != null ? ctx[k] : m; });
+}
+
+function buildAiReply(w, text){
+  const t = String(text || "").toLowerCase().replace(/\s+/g, " ");
+  const has = function(){
+    for (let i = 0; i < arguments.length; i++){ if (t.indexOf(arguments[i]) >= 0) return true; }
+    return false;
+  };
+  const goldRe = /(?:^|[^가-힣])금(?:은|이|을|도|맥|값|개|얼마|몇|캐|광|속)?(?=[^가-힣]|$)/;
+  const en = Math.round(w.energy || 0);
+  const gold = state.resources.gold || 0;
+  const dia = state.resources.diamond || 0;
+  const eme = state.resources.emerald || 0;
+  const ctx = {
+    name: w.name || "AI",
+    zn: ZONE_NAME[w.zone] || "광산",
+    en: en, gold: gold, dia: dia, eme: eme,
+    total: gold + dia + eme
+  };
+  let pool = null;
+  if (has("안녕", "반가", "하이", "ㅎㅇ", "하잉", "hello") || /^hi\b/.test(t)) pool = CHAT_TPL.greet;
+  else if (has("고마", "감사", "땡큐", "thank")) pool = CHAT_TPL.thanks;
+  else if (has("잘 자", "잘자", "굿나잇", "잘 가", "잘가", "바이", "수고했", "퇴근")) pool = CHAT_TPL.bye;
+  else if (has("피곤", "힘들", "졸려", "휴식", "쉴", "쉬고", "쉬어", "지쳤", "배고")) pool = CHAT_TPL.rest;
+  else if (has("다이아")) pool = CHAT_TPL.diamond;
+  else if (has("에메랄드")) pool = CHAT_TPL.emerald;
+  else if (has("골드") || goldRe.test(t)) pool = CHAT_TPL.gold;
+  else if (has("커피", "밥 ", "먹", "간식", "쿠키")) pool = CHAT_TPL.coffee;
+  else if (has("안전", "조심", "날씨", "추워", "더워", "비 와", "눈 와")) pool = CHAT_TPL.safety;
+  else if (has("화이팅", "파이팅", "힘내", "가즈아", "최고", "잘한다")) pool = CHAT_TPL.cheer;
+  else if (has("뭐해", "뭐 함", "뭐함", "뭐 하", "상태", "어때", "잘 지내", "어디")) pool = CHAT_TPL.status;
+  if (!pool){
+    if (w.zone === "mine") pool = CHAT_TPL.mine;
+    else if (w.zone === "trolley") pool = CHAT_TPL.trolley;
+    else pool = CHAT_TPL.restzone;
+  }
+  let line = fillChatTpl(pick(pool), ctx);
+  if (w.zone !== "rest" && en < 22 && line.length < 46) line += " …에너지가 " + en + "%라 곧 휴게실로 갈게요!";
+  return line;
+}
+
+function speakBubble(w, text){
+  if (!w) return;
+  const short = String(text || "").replace(/\s+/g, " ").trim();
+  if (!short) return;
+  w.message = short.length > 46 ? short.slice(0, 44) + "…" : short;
+  w.messageAt = Date.now();
+  updateBubble(w);
+  saveLocal();
+  queuePush();
+}
+
+function pickReplyWorker(text, excludeId){
+  const pool = state.workers.filter(function(w){ return w.id !== excludeId; });
+  if (!pool.length) return null;
+  const t = String(text || "").toLowerCase();
+  const named = pool.filter(function(w){ return w.name && t.indexOf(String(w.name).toLowerCase()) >= 0; });
+  if (named.length) return named[0];
+  return pick(pool);
+}
+
+function scheduleAiReply(text, excludeId){
+  const w = pickReplyWorker(text, excludeId);
+  if (!w) return;
+  const pending = { key: newChatId(), wid: w.id, name: w.name };
+  chat.pendingReplies.push(pending);
+  renderChat(false);
+  const delay = 650 + Math.random() * 850;
+  setTimeout(function(){
+    const i = chat.pendingReplies.indexOf(pending);
+    if (i >= 0) chat.pendingReplies.splice(i, 1);
+    const live = state.workers.find(function(x){ return x.id === pending.wid; });
+    if (!live){ renderChat(false); return; }
+    const reply = buildAiReply(live, text);
+    speakBubble(live, reply);
+    pushChatMessage({
+      id: newChatId(), by: sync.clientId, kind: "ai", wid: live.id,
+      name: live.name, team: live.team || "other", char: live.character || "potato",
+      text: reply, at: Date.now()
+    });
+  }, delay);
+}
+
+function sendChat(rawText){
+  const text = String(rawText || "").replace(/\s+/g, " ").trim().slice(0, 200);
+  if (!text) return;
+  const sel = chat.speaker || "me";
+  const w = sel.indexOf("w:") === 0 ? state.workers.find(function(x){ return x.id === sel.slice(2); }) : null;
+  const msg = {
+    id: newChatId(), by: sync.clientId, kind: w ? "ai" : "me",
+    wid: w ? w.id : "", name: w ? w.name : "나 (조태양)",
+    team: w ? (w.team || "other") : "me", char: w ? (w.character || "potato") : "",
+    text: text, at: Date.now()
+  };
+  if (w) speakBubble(w, text);
+  pushChatMessage(msg);
+  if (chat.autoReply) scheduleAiReply(text, w ? w.id : "");
+}
+
+function doClearChat(){
+  chat.pendingReplies = [];
+  if (sync.mode === "live") deleteRemoteChat(Object.keys(chat.remoteIds || {}));
+  chat.messages = [];
+  chat.remoteIds = {};
+  chat.remoteSig = sync.mode === "live" ? "" : null;
+  saveChatLocal();
+  renderChat(true);
+}
+
+const CHAT_QUICK = ["다들 뭐해?", "금 얼마나 캤어?", "다이아 나왔어? 💎", "다들 수고했어!"];
+
+function buildChatQuick(){
+  const box = document.getElementById("chat-quick");
+  if (!box || box.dataset.built) return;
+  box.dataset.built = "1";
+  CHAT_QUICK.forEach(function(q){
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = q;
+    b.addEventListener("click", function(){ sendChat(q); });
+    box.appendChild(b);
+  });
+}
+
+function initChat(){
+  chat.messages = loadChatLocal();
+  try{ chat.autoReply = localStorage.getItem("ai-mining-camp.chat.auto") !== "0"; }catch(e){}
+  const ar = document.getElementById("chat-autoreply");
+  if (ar){
+    ar.classList.toggle("on", chat.autoReply);
+    ar.textContent = "AI 답장 " + (chat.autoReply ? "ON" : "OFF");
+  }
+  buildChatQuick();
+  renderChatSpeakers();
+  renderChat(true);
+  updateChatStatus();
 }
 
 /* ══════════════════════════════════════════════════════════
@@ -1961,6 +2490,50 @@ function bindUI(){
     copyText(shareLink(), document.getElementById("chip-share"));
   });
 
+  /* 광산 무전기 · AI 채팅 */
+  const chatForm = document.getElementById("chat-form");
+  if (chatForm){
+    chatForm.addEventListener("submit", function(e){
+      e.preventDefault();
+      const inp = document.getElementById("chat-input");
+      const text = (inp.value || "").trim();
+      if (!text) return;
+      sendChat(text);
+      inp.value = "";
+      inp.focus();
+    });
+  }
+  const chatSpeaker = document.getElementById("chat-speaker");
+  if (chatSpeaker) chatSpeaker.addEventListener("change", function(){ chat.speaker = chatSpeaker.value || "me"; });
+  const chatAuto = document.getElementById("chat-autoreply");
+  if (chatAuto) chatAuto.addEventListener("click", function(){
+    chat.autoReply = !chat.autoReply;
+    try{ localStorage.setItem("ai-mining-camp.chat.auto", chat.autoReply ? "1" : "0"); }catch(e){}
+    chatAuto.classList.toggle("on", chat.autoReply);
+    chatAuto.textContent = "AI 답장 " + (chat.autoReply ? "ON" : "OFF");
+  });
+  const chatClear = document.getElementById("chat-clear");
+  if (chatClear){
+    let armTimer = null;
+    const disarm = function(){
+      chatClear.dataset.armed = "0";
+      chatClear.textContent = "지우기";
+      chatClear.classList.remove("btn-danger");
+    };
+    chatClear.addEventListener("click", function(){
+      if (chatClear.dataset.armed === "1"){
+        if (armTimer) clearTimeout(armTimer);
+        disarm();
+        doClearChat();
+      } else {
+        chatClear.dataset.armed = "1";
+        chatClear.textContent = "정말 지울까요?";
+        chatClear.classList.add("btn-danger");
+        armTimer = setTimeout(disarm, 3200);
+      }
+    });
+  }
+
   document.addEventListener("keydown", function(e){
     if (e.key === "Escape"){
       $$(".modal").forEach(function(m){ m.classList.add("hidden"); });
@@ -2027,6 +2600,7 @@ function startMine(){
   paintResources();
   updateDock();
   updateDbModal();
+  initChat();
 
   /* #db= 링크로 들어온 경우 자동 연결 */
   let hashUrl = "";
