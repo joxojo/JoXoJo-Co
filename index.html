@@ -1456,7 +1456,7 @@ function updateBubble(w){
   }
   if (w._bubble.textContent !== w.message) w._bubble.textContent = w.message;
   w._bubble.style.left = ((w._x || 200) / 400 * 100) + "%";
-  w._bubble.style.top = (((w._y || 300) - 96) / 360 * 100) + "%";
+  w._bubble.style.top = (((w._y || 300) - 106) / 360 * 100) + "%";
 }
 
 function updateTaskTag(w){
@@ -1478,8 +1478,11 @@ function updateTaskTag(w){
   if (w._taskEl.textContent !== text) w._taskEl.textContent = text;
   w._taskEl.className = "task-tag " + stKey;
   w._taskEl.title = label;
+  /* 같은 구역에 붙어 있는 이웃 근로자와 겹치지 않게 한 칸씩 위로 올림 */
+  const idx = state.workers.filter(function(x){ return x.zone === w.zone; }).indexOf(w);
+  const lift = (idx % 2 === 1) ? 18 : 0;
   w._taskEl.style.left = ((w._x || 200) / 400 * 100) + "%";
-  w._taskEl.style.top = (((w._y || 300) - 56) / 360 * 100) + "%";
+  w._taskEl.style.top = (((w._y || 300) - 56 - lift) / 360 * 100) + "%";
 }
 
 function loop(now){
@@ -1788,6 +1791,7 @@ const sync = {
   pushTimer: null,
   lastPush: 0,
   lastRemote: 0,
+  ownStamps: {},
   peers: {},
   applying: false
 };
@@ -1814,7 +1818,8 @@ function snapshot(){
 
 function applySnapshot(snap){
   if (!snap || !snap.workers) return;
-  if (snap.by === sync.clientId) return;
+  /* 자기 스냅샷의 에코는 건너뛰되, 같은 by로 외부 AI가 updatedAt만 올려 PATCH한 경우는 반영 */
+  if (snap.by === sync.clientId && sync.ownStamps[snap.updatedAt]) return;
   if ((snap.updatedAt || 0) <= sync.lastRemote) return;
   const rawWorkers = Array.isArray(snap.workers) ? snap.workers
     : Object.keys(snap.workers).sort(function(a, b){ return Number(a) - Number(b); }).map(function(k){ return snap.workers[k]; });
@@ -1885,10 +1890,14 @@ function queuePush(){
 async function pushNow(){
   if (sync.mode !== "live" || !sync.dbUrl) return;
   try{
+    const snap = snapshot();
+    sync.ownStamps[snap.updatedAt] = 1;
+    const stampKeys = Object.keys(sync.ownStamps);
+    if (stampKeys.length > 40) delete sync.ownStamps[stampKeys[0]];
     await fetch(sync.dbUrl + "/mine/state.json", {
       method: "PUT",
       headers: {"Content-Type": "application/json"},
-      body: JSON.stringify(snapshot())
+      body: JSON.stringify(snap)
     });
     sync.lastPush = Date.now();
     updateDock();
