@@ -222,6 +222,12 @@ body.locked #app{opacity:0;pointer-events:none;filter:blur(6px)}
 .log ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;max-height:150px;overflow:auto}
 .log li{font-size:10.5px;color:var(--dim);line-height:1.4;display:flex;gap:6px}
 .log li span.t{color:var(--dim2);font-variant-numeric:tabular-nums;flex:none}
+.foot{
+  grid-column:1/-1;grid-row:4;display:flex;gap:10px;flex-wrap:wrap;align-items:center;
+  font-size:10.5px;color:var(--dim2);padding:2px 4px 0;line-height:1.6;
+}
+.foot b{color:var(--dim);font-weight:700}
+.foot-dim{margin-left:auto;color:#5f577b}
 
 /* ---------- modal ---------- */
 .modal{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px;background:rgba(6,4,12,.72);backdrop-filter:blur(6px)}
@@ -322,6 +328,8 @@ body.locked #app{opacity:0;pointer-events:none;filter:blur(6px)}
   .top-actions .btn{flex:1;justify-content:center}
   .top-actions #btn-lock{flex:0 0 auto}
   .dock{margin-left:0;width:100%}
+  .foot{margin-top:4px;grid-row:5}
+  .foot-dim{margin-left:0}
   .dock-sub{max-width:none}
   .bubble{max-width:150px;font-size:10.5px}
   .zone-tag{font-size:9.5px;padding:4px 8px}
@@ -447,6 +455,11 @@ body.locked #app{opacity:0;pointer-events:none;filter:blur(6px)}
       <ul id="activity"></ul>
     </div>
   </aside>
+
+  <footer class="foot">
+    <span><b>⛏ 채굴실</b> 광맥을 캐고 · <b>🚃 운반로</b> 광석을 실어 나르고 · <b>🔥 휴게실</b>에서 충전합니다.</span>
+    <span class="foot-dim">캐릭터를 누르면 이동·대사 입력 · 초대 코드는 관리자에게</span>
+  </footer>
 </div>
 
 <!-- ══════════════ 근로자 추가 모달 ══════════════ -->
